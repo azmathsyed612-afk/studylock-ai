@@ -4,6 +4,11 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>StudyLock AI — Focus Coach, Notification Shield & Target App Gate</title>
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="StudyLock AI" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
@@ -94,6 +99,11 @@
           <span id="shield-state-text" class="font-semibold text-amber-300">ON</span>
         </button>
 
+        <button id="install-app-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-400/40 text-indigo-200 transition" title="Add shortcut to Home screen">
+          <i data-lucide="download" class="w-3.5 h-3.5 text-indigo-300"></i>
+          <span class="hidden sm:inline">Add Shortcut</span>
+        </button>
+
         <button id="setup-guide-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Real OS-level blocking guide">
           <i data-lucide="smartphone" class="w-3.5 h-3.5 text-indigo-300"></i>
           <span class="hidden md:inline">Real Phone Setup</span>
@@ -118,6 +128,25 @@
 
   <!-- Main Workspace -->
   <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
+    <!-- Add to Home Screen Shortcut Banner -->
+    <div id="install-banner" class="hidden glass rounded-2xl px-3.5 py-2.5 mb-3 border border-indigo-500/30 flex items-center justify-between gap-2.5">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center shrink-0">
+          <i data-lucide="smartphone" class="w-4 h-4 text-indigo-300"></i>
+        </div>
+        <div class="min-w-0">
+          <p class="text-xs font-bold text-white truncate">Save StudyLock AI to your Home screen</p>
+          <p class="text-[10px] text-slate-400 truncate">Open it like an app in one tap—no searching needed.</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="install-banner-btn" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">Add Shortcut</button>
+        <button id="install-banner-dismiss" type="button" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition" title="Hide">
+          <i data-lucide="x" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+    </div>
+
     <!-- NEET Live Countdown Strip -->
     <section id="neet-countdown-strip" class="glass rounded-2xl p-3.5 sm:p-4 mb-4 border border-cyan-500/20 flex flex-col md:flex-row md:items-center justify-between gap-3">
       <div class="flex items-center gap-3 min-w-0">
@@ -848,6 +877,43 @@
           <i data-lucide="arrow-right" class="w-4 h-4 text-indigo-400 shrink-0"></i>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Add to Home Screen Modal (Fallback for iOS / browsers without native prompt) -->
+  <div id="install-modal" class="fixed inset-0 z-[55] hidden items-center justify-center bg-slate-950/85 backdrop-blur-sm p-4">
+    <div class="glass-strong border border-indigo-500/35 rounded-2xl max-w-sm w-full p-5 shadow-2xl animate-in">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <span class="text-[10px] font-semibold uppercase tracking-wider text-indigo-400">One-Tap Shortcut</span>
+          <h3 class="text-base font-bold text-white mt-0.5">Add StudyLock AI to Home Screen</h3>
+        </div>
+        <button id="install-modal-close" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div id="install-steps-android" class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-300 space-y-2 mb-3">
+        <div class="font-bold text-white flex items-center gap-1.5">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5 text-emerald-400"></i>
+          Android (Chrome / Edge)
+        </div>
+        <p>1. Tap the <strong>⋮ three dots</strong> in the top-right corner of your browser.</p>
+        <p>2. Tap <strong>Add to Home screen</strong> (or <strong>Install app</strong>).</p>
+        <p>3. Tap <strong>Add / Install</strong> — the icon appears on your Home screen!</p>
+      </div>
+
+      <div id="install-steps-ios" class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5 text-xs text-slate-300 space-y-2 mb-4">
+        <div class="font-bold text-white flex items-center gap-1.5">
+          <i data-lucide="tablet" class="w-3.5 h-3.5 text-cyan-400"></i>
+          iPhone / iPad (Safari)
+        </div>
+        <p>1. Tap the <strong>Share</strong> icon (square with ↑ arrow) at the bottom.</p>
+        <p>2. Scroll down and tap <strong>Add to Home Screen</strong>.</p>
+        <p>3. Tap <strong>Add</strong> in the top-right corner.</p>
+      </div>
+
+      <button id="install-modal-ok" type="button" class="w-full py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">Got it</button>
     </div>
   </div>
 
@@ -2897,6 +2963,90 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
           btn.addEventListener('click', () => setTimeout(renderMarksAnalysis, 60));
         }
       });
+
+      // === PWA Add-to-Home-Screen / Shortcut Support ===
+      let deferredInstallPrompt = null;
+      const isStandalone = window.matchMedia && window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+      const installBanner = document.getElementById('install-banner');
+      const installBtn = document.getElementById('install-app-btn');
+      const installModal = document.getElementById('install-modal');
+
+      // Attach manifest & register service worker only on live https:// / localhost hosts
+      if (window.location.protocol === 'https:' || window.location.hostname === 'localhost') {
+        try {
+          const mLink = document.createElement('link');
+          mLink.rel = 'manifest';
+          mLink.href = './manifest.json';
+          document.head.appendChild(mLink);
+        } catch (e) { /* ignore */ }
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js').catch(() => {});
+        }
+      }
+
+      const showInstallBannerIfNeeded = () => {
+        if (isStandalone) {
+          if (installBanner) installBanner.classList.add('hidden');
+          if (installBtn) installBtn.classList.add('hidden');
+          return;
+        }
+        let dismissed = false;
+        try { dismissed = sessionStorage.getItem('studylock_hide_install') === '1'; } catch (e) {}
+        if (!dismissed && installBanner) {
+          installBanner.classList.remove('hidden');
+        }
+      };
+
+      window.addEventListener('beforeinstallprompt', (e) => {
+        e.preventDefault();
+        deferredInstallPrompt = e;
+        showInstallBannerIfNeeded();
+      });
+
+      window.addEventListener('appinstalled', () => {
+        deferredInstallPrompt = null;
+        if (installBanner) installBanner.classList.add('hidden');
+        if (installBtn) installBtn.classList.add('hidden');
+        showToast('StudyLock AI added to your Home screen! 🎉', 'emerald');
+      });
+
+      const triggerInstallShortcut = async () => {
+        if (deferredInstallPrompt) {
+          deferredInstallPrompt.prompt();
+          try {
+            const choice = await deferredInstallPrompt.userChoice;
+            if (choice && choice.outcome === 'accepted') {
+              deferredInstallPrompt = null;
+              if (installBanner) installBanner.classList.add('hidden');
+              return;
+            }
+          } catch (e) { /* fall back to instructions */ }
+        }
+        if (installModal) {
+          installModal.classList.remove('hidden');
+          installModal.classList.add('flex');
+          lucide.createIcons();
+        }
+      };
+
+      if (installBtn) installBtn.addEventListener('click', triggerInstallShortcut);
+      const bannerInstallBtn = document.getElementById('install-banner-btn');
+      if (bannerInstallBtn) bannerInstallBtn.addEventListener('click', triggerInstallShortcut);
+      const bannerDismissBtn = document.getElementById('install-banner-dismiss');
+      if (bannerDismissBtn) bannerDismissBtn.addEventListener('click', () => {
+        if (installBanner) installBanner.classList.add('hidden');
+        try { sessionStorage.setItem('studylock_hide_install', '1'); } catch (e) {}
+      });
+      const closeInstallModal = () => {
+        if (installModal) {
+          installModal.classList.add('hidden');
+          installModal.classList.remove('flex');
+        }
+      };
+      document.getElementById('install-modal-close').addEventListener('click', closeInstallModal);
+      document.getElementById('install-modal-ok').addEventListener('click', closeInstallModal);
+
+      showInstallBannerIfNeeded();
 
       // Initial render + First-time course prompt
       renderAll();
