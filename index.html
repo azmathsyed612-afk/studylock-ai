@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyLock AI — Focus Coach, Notification Shield & Target App Gate</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'] },
+          colors: {
+            surface: '#0f172a',
+            card: '#1e293b',
+            cardSoft: '#162033',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      background: radial-gradient(circle at top right, #1e293b 0%, #0b1120 48%, #070b14 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+    .glass {
+      background: rgba(30, 41, 59, 0.72);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+    }
+    .glass-strong {
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+    }
+    .scroll-slim::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scroll-slim::-webkit-scrollbar-track { background: transparent; }
+    .scroll-slim::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+    @keyframes pulse-ring {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+    }
+    .locked-pulse { animation: pulse-ring 2.2s infinite; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-in { animation: fadeIn 0.22s ease-out; }
+  </style>
+</head>
+<body class="antialiased selection:bg-indigo-500/30 selection:text-indigo-100">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- Header -->
+  <header class="sticky top-0 z-30 glass-strong border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="brand-icon-wrap" class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/30 flex items-center justify-center shrink-0">
+          <i data-lucide="shield-check" class="w-5 h-5 text-indigo-400"></i>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-sm sm:text-base font-bold tracking-tight text-white truncate">StudyLock AI</h1>
+          <p class="text-[11px] text-slate-400 truncate hidden sm:block">Commit targets · Block noise · Earn app access</p>
+        </div>
+      </div>
+
+      <!-- Status Pills -->
+      <div class="flex items-center gap-2 shrink-0">
+        <div id="header-lock-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+          <span id="header-lock-text">Unlocked</span>
+        </div>
+
+        <button id="shield-toggle-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+          <i data-lucide="bell-off" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span class="hidden sm:inline">Shield:</span>
+          <span id="shield-state-text" class="font-semibold text-amber-300">ON</span>
+        </button>
+
+        <button id="setup-guide-btn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" title="Real OS-level blocking guide">
+          <i data-lucide="smartphone" class="w-3.5 h-3.5 text-indigo-300"></i>
+          <span class="hidden md:inline">Real Phone Setup</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mobile Tab Switcher -->
+  <div class="lg:hidden sticky top-16 z-20 glass-strong border-b border-slate-800/80 px-4 py-2">
+    <div class="grid grid-cols-4 gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+      <button type="button" data-tab="focus" class="mobile-tab-btn py-1.5 text-[11px] font-semibold rounded-lg bg-indigo-600 text-white transition">Focus</button>
+      <button type="button" data-tab="neet" class="mobile-tab-btn py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">NEET</button>
+      <button type="button" data-tab="coach" class="mobile-tab-btn py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">AI Coach</button>
+      <button type="button" data-tab="shield" class="mobile-tab-btn py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">
+        Shield <span id="mobile-shield-count" class="ml-0.5 text-[10px] px-1 rounded bg-slate-800 text-amber-300">0</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 sm:py-6">
+    <!-- NEET Live Countdown Strip -->
+    <section id="neet-countdown-strip" class="glass rounded-2xl p-3.5 sm:p-4 mb-4 border border-cyan-500/20 flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center shrink-0">
+          <i data-lucide="calendar-clock" class="w-5 h-5 text-cyan-300"></i>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h2 class="text-sm font-bold text-white">NEET UG 2027 Countdown</h2>
+            <span id="neet-date-badge" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-500/25">2 May 2027 (Tentative)</span>
+          </div>
+          <p class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2 flex-wrap">
+            <span>Marked: <strong id="strip-days-done" class="text-emerald-300">0</strong> done</span>
+            <span class="text-slate-600">•</span>
+            <span>Streak: <strong id="strip-streak" class="text-amber-300">0d</strong></span>
+            <span class="text-slate-600">•</span>
+            <button id="edit-neet-date-btn" type="button" class="text-cyan-300 hover:text-cyan-200 underline underline-offset-2 transition">Change exam date</button>
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <div class="grid grid-cols-4 gap-1.5 text-center">
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-1.5 min-w-[50px]">
+            <div id="cd-days" class="text-sm sm:text-base font-extrabold tabular-nums text-cyan-300">--</div>
+            <div class="text-[9px] uppercase tracking-wider text-slate-500">Days</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-1.5 min-w-[46px]">
+            <div id="cd-hours" class="text-sm sm:text-base font-extrabold tabular-nums text-white">--</div>
+            <div class="text-[9px] uppercase tracking-wider text-slate-500">Hrs</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-1.5 min-w-[46px]">
+            <div id="cd-mins" class="text-sm sm:text-base font-extrabold tabular-nums text-white">--</div>
+            <div class="text-[9px] uppercase tracking-wider text-slate-500">Min</div>
+          </div>
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-1.5 min-w-[46px]">
+            <div id="cd-secs" class="text-sm sm:text-base font-extrabold tabular-nums text-slate-300">--</div>
+            <div class="text-[9px] uppercase tracking-wider text-slate-500">Sec</div>
+          </div>
+        </div>
+
+        <button id="open-neet-tracker-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-400/30 transition shrink-0">
+          <i data-lucide="table-2" class="w-3.5 h-3.5"></i>
+          <span>Mark Days</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Desktop Section Switcher -->
+    <div class="hidden lg:flex items-center gap-2 mb-4">
+      <button type="button" data-view="focus" class="desktop-view-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+        <span>Focus & Lock</span>
+      </button>
+      <button type="button" data-view="neet" class="desktop-view-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">
+        <i data-lucide="table-2" class="w-3.5 h-3.5 text-cyan-300"></i>
+        <span>NEET Day Tracker</span>
+      </button>
+    </div>
+
+    <!-- Top Banner / Progress Summary -->
+    <section id="status-banner" class="glass rounded-2xl p-4 sm:p-5 mb-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div id="banner-icon-box" class="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center shrink-0">
+          <i id="banner-icon" data-lucide="target" class="w-6 h-6 text-indigo-400"></i>
+        </div>
+        <div>
+          <h2 id="banner-title" class="text-base sm:text-lg font-bold text-white">Set your study targets to lock in</h2>
+          <p id="banner-subtitle" class="text-xs sm:text-sm text-slate-400 mt-0.5">Add what you want to finish, start Lock Mode, and apps stay blocked until you submit proof.</p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-3">
+        <!-- Timer Display -->
+        <div class="flex items-center gap-2.5 bg-slate-900/80 border border-slate-700/80 rounded-xl px-3.5 py-2">
+          <i data-lucide="timer" class="w-4 h-4 text-indigo-400"></i>
+          <div>
+            <div id="timer-display" class="text-sm font-bold tabular-nums text-white">45:00</div>
+            <div class="text-[10px] text-slate-400 uppercase tracking-wider">Focus Timer</div>
+          </div>
+          <div class="flex items-center gap-1 ml-1">
+            <button id="timer-toggle-btn" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 transition" title="Start / Pause Timer">
+              <i data-lucide="play" class="w-3.5 h-3.5"></i>
+            </button>
+            <button id="timer-reset-btn" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 transition" title="Reset Timer">
+              <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Lock Action Button -->
+        <button id="lock-action-btn" type="button" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition">
+          <i data-lucide="lock" class="w-4 h-4"></i>
+          <span>Lock In & Block Apps</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- Main Grid -->
+    <div id="view-focus" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- Left Column: Targets & App Gate -->
+      <div id="panel-focus" class="lg:col-span-7 flex flex-col gap-5">
+
+        <!-- Targets Card -->
+        <section class="glass rounded-2xl p-4 sm:p-5">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="check-square" class="w-4 h-4 text-indigo-400"></i>
+                Committed Study Targets
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Submit proof for every target to unlock your guarded apps.</p>
+            </div>
+            <div class="text-right shrink-0">
+              <span id="target-progress-label" class="text-xs font-bold text-indigo-300 tabular-nums">0 / 0 submitted</span>
+              <div class="w-24 sm:w-28 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1">
+                <div id="target-progress-bar" class="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add Target Form -->
+          <form id="add-target-form" class="flex flex-col sm:flex-row gap-2 mb-3">
+            <input id="target-title-input" type="text" placeholder="e.g., Complete Chapter 4 notes & solve 15 problems" class="flex-1 bg-slate-900/90 border border-slate-700/80 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3.5 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition" />
+            <div class="flex gap-2">
+              <select id="target-subject-select" class="bg-slate-900/90 border border-slate-700/80 focus:border-indigo-500 rounded-xl px-2.5 py-2.5 text-xs font-medium text-slate-200 outline-none">
+                <option value="Biology">Biology</option>
+                <option value="Chemistry">Chemistry</option>
+                <option value="Physics">Physics</option>
+                <option value="General">General</option>
+                <option value="Math">Math</option>
+                <option value="Science">Science</option>
+                <option value="Coding">Coding</option>
+                <option value="Revision">Revision</option>
+                <option value="Writing">Writing</option>
+              </select>
+              <button type="submit" class="inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition shrink-0">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                <span>Add</span>
+              </button>
+            </div>
+          </form>
+
+          <!-- Quick Add Presets -->
+          <div class="flex flex-wrap items-center gap-1.5 mb-4">
+            <span class="text-[11px] text-slate-500 mr-1">Quick add:</span>
+            <button type="button" data-preset="Read & summarize 1 chapter" data-subject="Revision" class="preset-btn text-[11px] px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/70 text-slate-300 transition">Read 1 chapter</button>
+            <button type="button" data-preset="Solve 20 practice MCQs" data-subject="Math" class="preset-btn text-[11px] px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/70 text-slate-300 transition">Solve 20 MCQs</button>
+            <button type="button" data-preset="Write active-recall flashcards" data-subject="Science" class="preset-btn text-[11px] px-2.5 py-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 border border-slate-700/70 text-slate-300 transition">Make flashcards</button>
+          </div>
+
+          <!-- Target List -->
+          <div id="targets-list" class="flex flex-col gap-2.5"></div>
+        </section>
+
+        <!-- App Gate Simulator Card -->
+        <section class="glass rounded-2xl p-4 sm:p-5">
+          <div class="flex items-start sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+                <i data-lucide="layout-grid" class="w-4 h-4 text-amber-400"></i>
+                Guarded Apps Gate
+              </h3>
+              <p class="text-xs text-slate-400 mt-0.5">Select apps to block during Lock Mode. Tap any app below to test the lock.</p>
+            </div>
+            <button id="add-custom-app-btn" type="button" class="text-xs font-medium px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition shrink-0">
+              + Custom App
+            </button>
+          </div>
+
+          <div id="apps-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+        </section>
+
+      </div>
+
+      <!-- Right Column: AI Study Coach & Notification Shield -->
+      <div class="lg:col-span-5 flex flex-col gap-5">
+
+        <!-- AI Study Coach Panel -->
+        <section id="panel-coach" class="glass rounded-2xl flex flex-col h-[500px] lg:h-[520px] overflow-hidden">
+          <div class="px-4 py-3 border-b border-slate-800/90 flex items-center justify-between gap-2 bg-slate-900/50">
+            <div class="flex items-center gap-2.5">
+              <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center">
+                <i data-lucide="sparkles" class="w-4 h-4 text-white"></i>
+              </div>
+              <div>
+                <h3 class="text-sm font-bold text-white">StudyLock Coach</h3>
+                <p class="text-[11px] text-emerald-400 flex items-center gap-1">
+                  <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+                  Local Accountability Bot
+                </p>
+              </div>
+            </div>
+            <button id="clear-chat-btn" type="button" class="text-[11px] text-slate-400 hover:text-slate-200 px-2 py-1 rounded-lg hover:bg-slate-800 transition">Clear</button>
+          </div>
+
+          <!-- Messages -->
+          <div id="chat-messages" class="flex-1 overflow-y-auto scroll-slim p-4 flex flex-col gap-3"></div>
+
+          <!-- Quick Prompts -->
+          <div class="px-3 py-2 border-t border-slate-800/70 flex gap-1.5 overflow-x-auto scroll-slim bg-slate-900/40">
+            <button type="button" data-prompt="Break down my targets" class="coach-quick-btn shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">Break down targets</button>
+            <button type="button" data-prompt="Quiz me on my current goal" class="coach-quick-btn shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">Quiz me</button>
+            <button type="button" data-prompt="I feel distracted" class="coach-quick-btn shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">I'm distracted</button>
+            <button type="button" data-prompt="Check my progress" class="coach-quick-btn shrink-0 text-[11px] px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">Progress check</button>
+          </div>
+
+          <!-- Input -->
+          <form id="chat-form" class="p-3 border-t border-slate-800/90 flex gap-2 bg-slate-900/60">
+            <input id="chat-input" type="text" placeholder="Ask for help or type 'target: finish Ch 3'..." class="flex-1 bg-slate-950/80 border border-slate-700/80 focus:border-indigo-500 rounded-xl px-3.5 py-2 text-sm text-white placeholder-slate-500 outline-none" />
+            <button type="submit" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white transition flex items-center justify-center shrink-0" title="Send message">
+              <i data-lucide="send" class="w-4 h-4"></i>
+            </button>
+          </form>
+        </section>
+
+        <!-- Notification Shield Queue -->
+        <section id="panel-shield" class="glass rounded-2xl p-4">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="bell-off" class="w-4 h-4 text-amber-400"></i>
+              <h3 class="text-sm font-bold text-white">Notification Shield</h3>
+              <span id="shield-badge-count" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/25">0 held</span>
+            </div>
+            <div class="flex items-center gap-1.5">
+              <button id="simulate-notif-btn" type="button" class="text-[11px] font-medium px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+                Test Ping
+              </button>
+              <button id="clear-notifs-btn" type="button" class="text-[11px] font-medium px-2 py-1 rounded-lg text-slate-400 hover:text-slate-200 hover:bg-slate-800 transition">
+                Clear
+              </button>
+            </div>
+          </div>
+
+          <div id="notifications-list" class="flex flex-col gap-2 max-h-48 overflow-y-auto scroll-slim"></div>
+        </section>
+
+      </div>
+    </div>
+
+    <!-- NEET Day-Marking Tracker View -->
+    <section id="view-neet" class="hidden flex-col gap-4 animate-in">
+      <!-- Summary Stats Row -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">Days Remaining</div>
+          <div id="neet-stat-left" class="text-xl font-extrabold tabular-nums text-cyan-300 mt-0.5">--</div>
+        </div>
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">Days Marked Done</div>
+          <div id="neet-stat-done" class="text-xl font-extrabold tabular-nums text-emerald-400 mt-0.5">0</div>
+        </div>
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">Total Study Hours</div>
+          <div id="neet-stat-hours" class="text-xl font-extrabold tabular-nums text-indigo-300 mt-0.5">0h</div>
+        </div>
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">Current Streak</div>
+          <div id="neet-stat-streak" class="text-xl font-extrabold tabular-nums text-amber-300 mt-0.5">0 days</div>
+        </div>
+      </div>
+
+      <!-- Table Card -->
+      <div class="glass rounded-2xl overflow-hidden">
+        <div class="p-4 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="calendar-check" class="w-4 h-4 text-cyan-300"></i>
+              NEET Preparation Day-Marking Table
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Click status to cycle (Unmarked → Done → Partial → Missed → Rest). Changes save automatically.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="mark-today-done-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+              <i data-lucide="check" class="w-3.5 h-3.5"></i>
+              <span>Mark Today Done</span>
+            </button>
+            <button id="export-neet-csv-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i>
+              <span>Export CSV</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters -->
+        <div class="px-4 py-3 border-b border-slate-800/70 bg-slate-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div id="neet-month-filters" class="flex gap-1.5 overflow-x-auto scroll-slim pb-0.5"></div>
+          <div class="flex items-center gap-2 shrink-0">
+            <select id="neet-status-filter" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 outline-none">
+              <option value="all">All Statuses</option>
+              <option value="unmarked">Unmarked</option>
+              <option value="done">Done</option>
+              <option value="partial">Partial</option>
+              <option value="missed">Missed</option>
+              <option value="rest">Rest</option>
+            </select>
+            <button id="jump-today-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700 text-cyan-300 transition">
+              Today
+            </button>
+          </div>
+        </div>
+
+        <!-- Scrollable Table -->
+        <div class="overflow-x-auto scroll-slim max-h-[540px] overflow-y-auto">
+          <table class="w-full text-left border-collapse min-w-[660px]">
+            <thead class="sticky top-0 z-10 bg-slate-900/95 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+              <tr>
+                <th class="py-2.5 px-3 w-20">Countdown</th>
+                <th class="py-2.5 px-3 w-36">Date</th>
+                <th class="py-2.5 px-3 w-28">Status</th>
+                <th class="py-2.5 px-3 w-40">Subjects</th>
+                <th class="py-2.5 px-3 w-20">Hours</th>
+                <th class="py-2.5 px-3">Daily Target / Notes</th>
+              </tr>
+            </thead>
+            <tbody id="neet-table-body" class="divide-y divide-slate-800/60 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Submit Target Proof Modal -->
+  <div id="submit-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-strong rounded-2xl max-w-md w-full p-5 shadow-2xl animate-in">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-emerald-400">Target Submission</span>
+          <h3 id="submit-modal-title" class="text-base font-bold text-white mt-0.5">Submit proof</h3>
+        </div>
+        <button id="submit-modal-close" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">Write a short summary, score, or 1 key takeaway from what you actually completed. Your coach logs this before marking the target done.</p>
+      <textarea id="submit-proof-input" rows="3" placeholder="e.g., Finished all 3 sections, solved 15 problems (13/15 right), struggled slightly with integration by parts." class="w-full bg-slate-900 border border-slate-700 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 rounded-xl p-3 text-sm text-white placeholder-slate-500 outline-none resize-none"></textarea>
+      <div class="flex items-center justify-between mt-1.5 mb-4">
+        <span id="submit-proof-error" class="text-xs text-rose-400 hidden">Please enter at least 10 characters as proof.</span>
+        <span id="submit-proof-count" class="text-[11px] text-slate-500 ml-auto tabular-nums">0 / 10 min</span>
+      </div>
+      <div class="flex justify-end gap-2">
+        <button id="submit-modal-cancel" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 transition">Cancel</button>
+        <button id="submit-modal-confirm" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">Submit & Verify</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Blocked App Gate Modal -->
+  <div id="blocked-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+    <div class="glass-strong border border-amber-500/40 rounded-2xl max-w-md w-full p-6 text-center shadow-2xl animate-in">
+      <div class="w-14 h-14 mx-auto rounded-2xl bg-amber-500/15 border border-amber-500/35 flex items-center justify-center mb-3 locked-pulse">
+        <i data-lucide="lock" class="w-7 h-7 text-amber-400"></i>
+      </div>
+      <h3 id="blocked-app-name" class="text-lg font-bold text-white">App is locked</h3>
+      <p class="text-sm text-slate-300 mt-1">You promised to finish these targets before opening distracting apps:</p>
+
+      <div id="blocked-remaining-list" class="mt-4 mb-5 text-left flex flex-col gap-2 max-h-40 overflow-y-auto scroll-slim"></div>
+
+      <div class="flex flex-col gap-2">
+        <button id="blocked-back-btn" type="button" class="w-full py-2.5 rounded-xl text-sm font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+          Back to My Targets
+        </button>
+        <button id="blocked-override-btn" type="button" class="w-full py-2 rounded-xl text-xs font-medium text-slate-400 hover:text-amber-300 hover:bg-slate-800/80 transition">
+          Emergency Unlock (15s Reflection)
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Emergency Override Cooldown Modal -->
+  <div id="override-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/85 backdrop-blur-md p-4">
+    <div class="glass-strong border border-rose-500/40 rounded-2xl max-w-md w-full p-5 shadow-2xl animate-in">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-rose-400">Pause & Reflect</span>
+          <h3 class="text-base font-bold text-white mt-0.5">Are you sure you want to break Lock Mode?</h3>
+        </div>
+        <button id="override-close-btn" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">Wait for the cooldown and type a short reason why you're unlocking early.</p>
+      <div class="w-full bg-slate-900 rounded-xl p-3 mb-3 flex items-center justify-between border border-slate-800">
+        <span class="text-xs text-slate-300">Reflection cooldown</span>
+        <span id="override-countdown" class="text-sm font-bold text-rose-400 tabular-nums">15s</span>
+      </div>
+      <input id="override-reason-input" type="text" placeholder="Type reason (e.g., urgent family call)..." class="w-full bg-slate-900 border border-slate-700 focus:border-rose-500 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 outline-none mb-4" />
+      <div class="flex justify-end gap-2">
+        <button id="override-cancel-btn" type="button" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-600 hover:bg-emerald-500 text-white transition">Stay Focused</button>
+        <button id="override-confirm-btn" type="button" disabled class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-rose-600 disabled:bg-slate-700 disabled:text-slate-400 hover:bg-rose-500 text-white transition">Unlock Early</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom App Modal -->
+  <div id="custom-app-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/75 backdrop-blur-sm p-4">
+    <div class="glass-strong rounded-2xl max-w-sm w-full p-5 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-bold text-white">Add Custom App to Gate</h3>
+        <button id="custom-app-close" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="custom-app-form" class="flex flex-col gap-3">
+        <input id="custom-app-name" type="text" placeholder="e.g., BGMI, Telegram, Netflix" class="bg-slate-900 border border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 outline-none" />
+        <button type="submit" class="w-full py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">Add & Guard App</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Real Phone Setup Guide Modal -->
+  <div id="setup-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-strong rounded-2xl max-w-lg w-full p-5 sm:p-6 shadow-2xl animate-in max-h-[85vh] overflow-y-auto scroll-slim">
+      <div class="flex items-start justify-between gap-2 mb-3">
+        <div>
+          <span class="text-[11px] font-semibold uppercase tracking-wider text-indigo-400">Honest Limitation + Solution</span>
+          <h3 class="text-base font-bold text-white mt-0.5">How to block real phone apps & notifications</h3>
+        </div>
+        <button id="setup-modal-close" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-300 leading-relaxed mb-4">
+        Web apps cannot control your phone's operating system directly—so StudyLock AI acts as your interactive target vault, AI coach, and notification quarantine simulator. To enforce <strong>real OS-level app blocking</strong> alongside it, pair this with built-in phone tools:
+      </p>
+      <div class="flex flex-col gap-3 text-xs">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="font-semibold text-white mb-1 flex items-center gap-1.5">
+            <i data-lucide="smartphone" class="w-3.5 h-3.5 text-emerald-400"></i>
+            Android (Built-in & Free)
+          </div>
+          <p class="text-slate-400 leading-relaxed">Open <strong>Settings → Digital Wellbeing & Parental Controls → Focus Mode</strong>. Select Instagram, YouTube, WhatsApp, and games, then toggle Focus Mode on while your targets are locked here. For strict lock-outs that prevent bypassing, apps like <em>AppBlock</em> or <em>StayFree</em> work well.</p>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="font-semibold text-white mb-1 flex items-center gap-1.5">
+            <i data-lucide="tablet" class="w-3.5 h-3.5 text-indigo-400"></i>
+            iPhone / iPad
+          </div>
+          <p class="text-slate-400 leading-relaxed">Use <strong>Settings → Focus</strong> (create a "Study" Focus that silences selected apps and contacts) combined with <strong>Screen Time → App Limits</strong> set to 1 minute during study hours.</p>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3.5">
+          <div class="font-semibold text-white mb-1 flex items-center gap-1.5">
+            <i data-lucide="laptop" class="w-3.5 h-3.5 text-amber-400"></i>
+            Laptop / Browser
+          </div>
+          <p class="text-slate-400 leading-relaxed">Turn on <strong>Do Not Disturb</strong> in your OS and install a free browser blocker like <em>LeechBlock</em> or <em>BlockSite</em> for distracting websites.</p>
+        </div>
+      </div>
+      <div class="mt-4 flex justify-end">
+        <button id="setup-modal-ok" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit NEET Exam Date Modal -->
+  <div id="neet-date-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-strong rounded-2xl max-w-sm w-full p-5 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-bold text-white">Set NEET Exam Date</h3>
+        <button id="neet-date-modal-close" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <p class="text-xs text-slate-400 mb-3">Default is <strong>2 May 2027</strong> (tentative first Sunday of May). Update it anytime once NTA confirms the official date.</p>
+      <form id="neet-date-form" class="flex flex-col gap-3">
+        <label class="flex flex-col gap-1 text-xs text-slate-300">
+          <span>Exam Date</span>
+          <input id="neet-date-input" type="date" class="bg-slate-900 border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+        </label>
+        <label class="flex flex-col gap-1 text-xs text-slate-300">
+          <span>Tracker Start Date</span>
+          <input id="neet-start-input" type="date" class="bg-slate-900 border border-slate-700 focus:border-cyan-500 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+        </label>
+        <div class="flex justify-end gap-2 mt-1">
+          <button id="neet-date-reset-btn" type="button" class="px-3 py-2 rounded-xl text-xs font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">Reset Default</button>
+          <button type="submit" class="px-4 py-2 rounded-xl text-xs font-semibold bg-cyan-500 hover:bg-cyan-400 text-slate-950 transition">Save Dates</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'studylock_ai_state_v1';
+
+      const DEFAULT_APPS = [
+        { id: 'instagram', name: 'Instagram', icon: 'instagram', color: 'text-pink-400', guarded: true },
+        { id: 'youtube', name: 'YouTube', icon: 'youtube', color: 'text-red-400', guarded: true },
+        { id: 'whatsapp', name: 'WhatsApp', icon: 'message-circle', color: 'text-emerald-400', guarded: true },
+        { id: 'twitter', name: 'X / Twitter', icon: 'hash', color: 'text-sky-400', guarded: true },
+        { id: 'reddit', name: 'Reddit', icon: 'flame', color: 'text-orange-400', guarded: true },
+        { id: 'games', name: 'Mobile Games', icon: 'gamepad-2', color: 'text-violet-400', guarded: true },
+        { id: 'netflix', name: 'Netflix', icon: 'film', color: 'text-rose-500', guarded: false },
+        { id: 'browser', name: 'Social Feed', icon: 'globe', color: 'text-cyan-400', guarded: false },
+      ];
+
+      const SAMPLE_PINGS = [
+        { app: 'Instagram', text: 'Your friend sent a new reel — "watch this 😂"' },
+        { app: 'WhatsApp', text: 'Study Group: 4 new unread messages' },
+        { app: 'YouTube', text: 'New upload from a channel you follow' },
+        { app: 'X / Twitter', text: 'Trending now in your feed' },
+        { app: 'Mobile Games', text: 'Daily bonus reward expires in 2 hours!' },
+        { app: 'Reddit', text: 'Popular post in a community you visited' },
+      ];
+
+      const DEFAULT_STATE = {
+        isLocked: false,
+        shieldEnabled: true,
+        timerSeconds: 45 * 60,
+        timerDuration: 45 * 60,
+        timerRunning: false,
+        targets: [
+          { id: 't1', title: 'Complete 1 topic summary with key formulas', subject: 'Revision', submitted: false, proof: '' },
+          { id: 't2', title: 'Solve 10 practice questions without peeking', subject: 'Math', submitted: false, proof: '' },
+        ],
+        apps: DEFAULT_APPS,
+        notifications: [],
+        messages: [
+          {
+            id: 'm1',
+            role: 'ai',
+            text: "Hey! Tell me your study targets (or add them on the left), then hit **Lock In & Block Apps**. Once locked, I'll hold back distractions and keep guarded apps shut until you submit proof for every target. You can also type `target: your goal` right here.",
+            time: getTimeStr()
+          }
+        ],
+        activeMobileTab: 'focus',
+        activeDesktopView: 'focus',
+        neetExamDate: '2027-05-02',
+        neetStartDate: '',
+        neetMonthFilter: 'all',
+        neetStatusFilter: 'all',
+        neetDays: {}
+      };
+
+      let state = loadState();
+      let timerInterval = null;
+      let overrideInterval = null;
+      let overrideSeconds = 15;
+      let submittingTargetId = null;
+
+      function getTimeStr() {
+        const now = new Date();
+        return now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              ...DEFAULT_STATE,
+              ...parsed,
+              timerRunning: false,
+              targets: Array.isArray(parsed.targets) ? parsed.targets : DEFAULT_STATE.targets,
+              apps: Array.isArray(parsed.apps) && parsed.apps.length ? parsed.apps : DEFAULT_APPS,
+              notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
+              messages: Array.isArray(parsed.messages) && parsed.messages.length ? parsed.messages : DEFAULT_STATE.messages,
+              neetExamDate: parsed.neetExamDate || '2027-05-02',
+              neetStartDate: parsed.neetStartDate || '',
+              neetDays: parsed.neetDays && typeof parsed.neetDays === 'object' ? parsed.neetDays : {},
+            };
+          }
+        } catch (e) { /* ignore storage errors */ }
+        return JSON.parse(JSON.stringify(DEFAULT_STATE));
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify({
+            isLocked: state.isLocked,
+            shieldEnabled: state.shieldEnabled,
+            timerSeconds: state.timerSeconds,
+            timerDuration: state.timerDuration,
+            targets: state.targets,
+            apps: state.apps,
+            notifications: state.notifications,
+            messages: state.messages.slice(-40),
+            neetExamDate: state.neetExamDate,
+            neetStartDate: state.neetStartDate,
+            neetDays: state.neetDays,
+          }));
+        } catch (e) { /* ignore storage errors */ }
+      }
+
+      function showToast(msg, tone = 'indigo') {
+        const container = document.getElementById('toast-container');
+        if (!container) return;
+        const colors = {
+          indigo: 'border-indigo-500/40 text-indigo-100 bg-slate-900/95',
+          emerald: 'border-emerald-500/40 text-emerald-100 bg-slate-900/95',
+          amber: 'border-amber-500/40 text-amber-100 bg-slate-900/95',
+          rose: 'border-rose-500/40 text-rose-100 bg-slate-900/95',
+        };
+        const el = document.createElement('div');
+        el.className = `pointer-events-auto rounded-xl border px-3.5 py-2.5 text-xs font-medium shadow-xl animate-in ${colors[tone] || colors.indigo}`;
+        el.textContent = msg;
+        container.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transition = 'opacity 0.25s ease';
+          setTimeout(() => el.remove(), 260);
+        }, 3200);
+      }
+
+      function formatTime(sec) {
+        const safe = Math.max(0, Math.floor(Number(sec) || 0));
+        const m = Math.floor(safe / 60);
+        const s = safe % 60;
+        return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function formatSimpleMarkdown(text) {
+        let html = escapeHtml(text);
+        html = html.replace(/\*\*(.*?)\*\*/g, '<strong class="text-white font-semibold">$1</strong>');
+        html = html.replace(/`(.*?)`/g, '<code class="px-1.5 py-0.5 rounded bg-slate-800 text-indigo-300 text-[11px]">$1</code>');
+        html = html.replace(/\n/g, '<br/>');
+        return html;
+      }
+
+      function pushMessage(role, text) {
+        state.messages.push({
+          id: 'm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          role,
+          text,
+          time: getTimeStr(),
+        });
+        saveState();
+        renderChat();
+      }
+
+      function getPendingTargets() {
+        return state.targets.filter(t => !t.submitted);
+      }
+
+      function getSubmittedCount() {
+        return state.targets.filter(t => t.submitted).length;
+      }
+
+      function startTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        if (state.timerSeconds <= 0) state.timerSeconds = state.timerDuration;
+        state.timerRunning = true;
+        timerInterval = setInterval(() => {
+          if (state.timerSeconds > 0) {
+            state.timerSeconds -= 1;
+            updateTimerUI();
+            if (state.timerSeconds === 0) {
+              stopTimer();
+              showToast('Focus timer finished! Ready to submit a target?', 'emerald');
+              pushMessage('ai', "Your focus block just wrapped up! Take 20 seconds to write a quick summary and submit whichever target you made progress on.");
+            }
+          } else {
+            stopTimer();
+          }
+        }, 1000);
+        updateTimerUI();
+      }
+
+      function stopTimer() {
+        if (timerInterval) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+        }
+        state.timerRunning = false;
+        updateTimerUI();
+      }
+
+      function resetTimer() {
+        stopTimer();
+        state.timerSeconds = state.timerDuration;
+        saveState();
+        updateTimerUI();
+      }
+
+      function updateTimerUI() {
+        const display = document.getElementById('timer-display');
+        const btn = document.getElementById('timer-toggle-btn');
+        if (display) display.textContent = formatTime(state.timerSeconds);
+        if (btn) {
+          btn.innerHTML = state.timerRunning
+            ? '<i data-lucide="pause" class="w-3.5 h-3.5"></i>'
+            : '<i data-lucide="play" class="w-3.5 h-3.5"></i>';
+          lucide.createIcons({ attrs: { class: 'w-3.5 h-3.5' } });
+        }
+      }
+
+      function checkAutoUnlock() {
+        if (!state.isLocked) return;
+        if (state.targets.length > 0 && getPendingTargets().length === 0) {
+          state.isLocked = false;
+          stopTimer();
+          saveState();
+          renderAll();
+          showToast('All targets submitted! Guarded apps unlocked 🎉', 'emerald');
+          pushMessage('ai', `**Mission complete!** Every committed target has been submitted and verified. Your guarded apps are now **unlocked** and ${state.notifications.length} held notification(s) are ready to review.`);
+          if (typeof confetti === 'function') {
+            confetti({ particleCount: 90, spread: 70, origin: { y: 0.65 } });
+          }
+        }
+      }
+
+      function generateCoachReply(userText) {
+        const lower = userText.toLowerCase().trim();
+        const pending = getPendingTargets();
+        const done = getSubmittedCount();
+        const total = state.targets.length;
+
+        // Command: add target
+        if (lower.startsWith('target:') || lower.startsWith('add target:') || lower.startsWith('add:')) {
+          const cleanTitle = userText.replace(/^(add target:|target:|add:)\s*/i, '').trim();
+          if (cleanTitle.length >= 3) {
+            state.targets.push({
+              id: 't_' + Date.now(),
+              title: cleanTitle,
+              subject: 'General',
+              submitted: false,
+              proof: '',
+            });
+            saveState();
+            renderAll();
+            return `Added to your target list: **${cleanTitle}**.\n\n${state.isLocked ? "Lock Mode is active, so apps stay blocked until this is submitted too." : "Hit **Lock In & Block Apps** when you're ready to start."}`;
+          }
+          return "Tell me a bit more for that target—for example: `target: finish physics chapter 2 notes`.";
+        }
+
+        // Command: lock in
+        if (lower === 'lock' || lower === 'lock in' || lower.includes('start lock')) {
+          if (pending.length === 0) {
+            return "Add at least one unsubmitted target first, then I'll lock your apps and turn on the notification shield.";
+          }
+          engageLock();
+          return `Locked in! Guarded apps are blocked and the Notification Shield is **ON**. Complete **${pending[0].title}** first.`;
+        }
+
+        // Break down targets
+        if (lower.includes('break down') || lower.includes('plan') || lower.includes('how to start')) {
+          if (pending.length === 0) {
+            return "You don't have any pending targets right now. Add 1–3 concrete study goals on the left and I'll break them into steps!";
+          }
+          const top = pending[0];
+          return `Let's tackle **${top.title}** (${top.subject}) first:\n1. **Minutes 0–5:** Skim headings, formulas, or question types—no passive highlighting.\n2. **Minutes 5–30:** Deep work block with zero phone checks.\n3. **Minutes 30–40:** Close your notes and test yourself from memory.\n4. **Minutes 40–45:** Write your 1-sentence proof and hit **Submit**.`;
+        }
+
+        // Quiz / active recall
+        if (lower.includes('quiz') || lower.includes('test me')) {
+          if (pending.length === 0) {
+            return "Once you add a study target, I can give you active-recall prompts tailored to it!";
+          }
+          const top = pending[0];
+          return `Quick active-recall check for **${top.title}**:\n1. Without looking at your notes, what are the **3 main ideas** you need to remember?\n2. Where are you most likely to make a mistake under exam pressure?\n3. Explain the trickiest concept in **one simple sentence** as if teaching a friend.`;
+        }
+
+        // Distracted
+        if (lower.includes('distract') || lower.includes('bored') || lower.includes('phone') || lower.includes('scroll')) {
+          return `Take one slow breath—urges to check apps usually pass in **90 seconds**. Your phone notifications are quarantined in the Shield right now.\n\nJust do **5 tiny minutes** on: **${pending[0] ? pending[0].title : 'your next topic'}**. If you still want a break after 5 minutes, check back here.`;
+        }
+
+        // NEET countdown query
+        if (lower.includes('neet') || lower.includes('days left') || lower.includes('countdown') || lower.includes('streak')) {
+          const stats = getNeetStats();
+          return `**NEET UG 2027 Countdown:** **${stats.daysLeft} days left** (target date: ${formatNeetDateLabel(state.neetExamDate)}).
+**Day Tracker:** ${stats.done} done · ${stats.totalHours.toFixed(1)}h logged · Streak: **${stats.streak} day(s)**.
+Open **NEET Day Tracker** to mark today's subjects and progress!`;
+        }
+
+        // Progress check
+        if (lower.includes('progress') || lower.includes('status') || lower.includes('left')) {
+          if (total === 0) return "No targets added yet. Add your first study target to get started!";
+          if (pending.length === 0) return `You've submitted **${done}/${total}** targets! All guarded apps are unlocked.`;
+          return `Progress: **${done}/${total} submitted**.\nStatus: ${state.isLocked ? '**Locked**' : 'Unlocked'} · Shield: ${state.shieldEnabled ? 'ON' : 'OFF'} (${state.notifications.length} held).\nNext up: **${pending[0].title}**.`;
+        }
+
+        // Fallback helpful response
+        if (pending.length > 0) {
+          return `I'm tracking **${pending.length} pending target(s)**—starting with **${pending[0].title}**. Ask me to \`break down my targets\`, \`quiz me\`, or say \`I'm distracted\`. To add another goal from chat, type \`target: your goal\`.`;
+        }
+        return "Add your study targets on the left (or type `target: your goal`), then hit **Lock In & Block Apps** when you're ready to focus!";
+      }
+
+      function engageLock() {
+        const pending = getPendingTargets();
+        if (pending.length === 0) {
+          showToast('Add at least one pending target before locking in!', 'amber');
+          return;
+        }
+        state.isLocked = true;
+        state.shieldEnabled = true;
+        if (!state.timerRunning) startTimer();
+        saveState();
+        renderAll();
+        showToast('Focus Lock activated! Apps blocked & Shield ON.', 'amber');
+      }
+
+      function simulateNotification() {
+        const ping = SAMPLE_PINGS[Math.floor(Math.random() * SAMPLE_PINGS.length)];
+        const notif = {
+          id: 'n_' + Date.now(),
+          app: ping.app,
+          text: ping.text,
+          time: getTimeStr(),
+          blocked: state.shieldEnabled || state.isLocked,
+        };
+        state.notifications.unshift(notif);
+        saveState();
+        renderNotifications();
+        if (notif.blocked) {
+          showToast(`Shield blocked a ping from ${ping.app}`, 'amber');
+        } else {
+          showToast(`${ping.app}: ${ping.text}`, 'indigo');
+        }
+      }
+
+      function openSubmitModal(targetId) {
+        const target = state.targets.find(t => t.id === targetId);
+        if (!target) return;
+        submittingTargetId = targetId;
+        document.getElementById('submit-modal-title').textContent = target.title;
+        const input = document.getElementById('submit-proof-input');
+        input.value = target.proof || '';
+        document.getElementById('submit-proof-count').textContent = `${input.value.trim().length} / 10 min`;
+        document.getElementById('submit-proof-error').classList.add('hidden');
+        const modal = document.getElementById('submit-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        setTimeout(() => input.focus(), 50);
+      }
+
+      function closeSubmitModal() {
+        submittingTargetId = null;
+        const modal = document.getElementById('submit-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openBlockedModal(appName) {
+        document.getElementById('blocked-app-name').textContent = `${appName} is locked`;
+        const list = document.getElementById('blocked-remaining-list');
+        const pending = getPendingTargets();
+        list.innerHTML = pending.map(t => `
+          <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-2 flex items-center gap-2 text-xs text-slate-200">
+            <i data-lucide="circle" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+            <span class="truncate">${escapeHtml(t.title)}</span>
+          </div>
+        `).join('');
+        lucide.createIcons();
+        const modal = document.getElementById('blocked-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeBlockedModal() {
+        const modal = document.getElementById('blocked-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function openOverrideModal() {
+        closeBlockedModal();
+        overrideSeconds = 15;
+        const countdown = document.getElementById('override-countdown');
+        const confirmBtn = document.getElementById('override-confirm-btn');
+        const reasonInput = document.getElementById('override-reason-input');
+        reasonInput.value = '';
+        countdown.textContent = `${overrideSeconds}s`;
+        confirmBtn.disabled = true;
+
+        const updateConfirmAvailability = () => {
+          confirmBtn.disabled = overrideSeconds > 0 || reasonInput.value.trim().length < 5;
+        };
+
+        reasonInput.oninput = updateConfirmAvailability;
+
+        if (overrideInterval) clearInterval(overrideInterval);
+        overrideInterval = setInterval(() => {
+          overrideSeconds = Math.max(0, overrideSeconds - 1);
+          countdown.textContent = overrideSeconds === 0 ? 'Ready' : `${overrideSeconds}s`;
+          updateConfirmAvailability();
+          if (overrideSeconds === 0) {
+            clearInterval(overrideInterval);
+            overrideInterval = null;
+          }
+        }, 1000);
+
+        const modal = document.getElementById('override-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+
+      function closeOverrideModal() {
+        if (overrideInterval) {
+          clearInterval(overrideInterval);
+          overrideInterval = null;
+        }
+        const modal = document.getElementById('override-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      function renderHeaderAndBanner() {
+        const pill = document.getElementById('header-lock-pill');
+        const pillText = document.getElementById('header-lock-text');
+        const shieldText = document.getElementById('shield-state-text');
+        const bannerIconBox = document.getElementById('banner-icon-box');
+        const bannerIcon = document.getElementById('banner-icon');
+        const bannerTitle = document.getElementById('banner-title');
+        const bannerSubtitle = document.getElementById('banner-subtitle');
+        const lockBtn = document.getElementById('lock-action-btn');
+
+        const pendingCount = getPendingTargets().length;
+
+        if (state.isLocked) {
+          pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/35';
+          pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span><span>Locked</span>';
+          bannerIconBox.className = 'w-12 h-12 rounded-2xl bg-amber-500/15 border border-amber-400/35 flex items-center justify-center shrink-0 locked-pulse';
+          bannerIcon.setAttribute('data-lucide', 'lock');
+          bannerIcon.className = 'w-6 h-6 text-amber-400';
+          bannerTitle.textContent = `Focus Lock Active — ${pendingCount} target${pendingCount === 1 ? '' : 's'} remaining`;
+          bannerSubtitle.textContent = 'Guarded apps are blocked and notifications are being held in the Shield until you submit every target.';
+          lockBtn.className = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 transition';
+          lockBtn.innerHTML = '<i data-lucide="shield-alert" class="w-4 h-4"></i><span>Emergency Unlock</span>';
+        } else {
+          pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          pill.innerHTML = '<span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span>Unlocked</span>';
+          bannerIconBox.className = 'w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-400/25 flex items-center justify-center shrink-0';
+          bannerIcon.setAttribute('data-lucide', 'target');
+          bannerIcon.className = 'w-6 h-6 text-indigo-400';
+          bannerTitle.textContent = 'Set your study targets to lock in';
+          bannerSubtitle.textContent = 'Add what you want to finish, start Lock Mode, and apps stay blocked until you submit proof.';
+          lockBtn.className = 'inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber-500 hover:bg-amber-400 text-slate-950 shadow-lg shadow-amber-500/20 transition';
+          lockBtn.innerHTML = '<i data-lucide="lock" class="w-4 h-4"></i><span>Lock In & Block Apps</span>';
+        }
+
+        shieldText.textContent = state.shieldEnabled ? 'ON' : 'OFF';
+        shieldText.className = state.shieldEnabled ? 'font-semibold text-amber-300' : 'font-semibold text-slate-400';
+        updateTimerUI();
+      }
+
+      function renderTargets() {
+        const list = document.getElementById('targets-list');
+        const label = document.getElementById('target-progress-label');
+        const bar = document.getElementById('target-progress-bar');
+
+        const total = state.targets.length;
+        const done = getSubmittedCount();
+        const pct = total === 0 ? 0 : Math.round((done / total) * 100);
+        label.textContent = `${done} / ${total} submitted`;
+        bar.style.width = `${pct}%`;
+
+        if (total === 0) {
+          list.innerHTML = `
+            <div class="rounded-xl border border-dashed border-slate-700/80 p-5 text-center text-xs text-slate-400">
+              No targets committed yet. Add one above or tell the AI Coach <code class="text-indigo-300">target: ...</code>
+            </div>`;
+          return;
+        }
+
+        list.innerHTML = state.targets.map(t => `
+          <div class="rounded-xl border p-3 sm:p-3.5 transition ${t.submitted ? 'bg-emerald-950/25 border-emerald-500/30' : 'bg-slate-900/70 border-slate-700/70'}">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-2 flex-wrap mb-1">
+                  <span class="text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 rounded-md ${t.submitted ? 'bg-emerald-500/15 text-emerald-300' : 'bg-indigo-500/15 text-indigo-300'}">${escapeHtml(t.subject)}</span>
+                  ${t.submitted ? '<span class="text-[10px] font-semibold text-emerald-400 flex items-center gap-1"><i data-lucide="check-circle-2" class="w-3 h-3"></i>Submitted</span>' : '<span class="text-[10px] font-medium text-amber-300">Pending</span>'}
+                </div>
+                <p class="text-sm font-medium ${t.submitted ? 'text-slate-300 line-through decoration-emerald-500/60' : 'text-white'} break-words">${escapeHtml(t.title)}</p>
+                ${t.submitted && t.proof ? `<p class="text-xs text-emerald-200/80 mt-1.5 bg-emerald-950/40 border border-emerald-500/20 rounded-lg px-2.5 py-1.5"><strong class="text-emerald-300">Proof:</strong> ${escapeHtml(t.proof)}</p>` : ''}
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                ${!t.submitted ? `
+                  <button type="button" data-action="submit" data-id="${t.id}" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+                    Submit
+                  </button>` : `
+                  <button type="button" data-action="reopen" data-id="${t.id}" class="px-2 py-1.5 rounded-lg text-[11px] font-medium bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
+                    Undo
+                  </button>`}
+                ${(!state.isLocked || t.submitted) ? `
+                  <button type="button" data-action="delete" data-id="${t.id}" class="p-1.5 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition" title="Remove target">
+                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                  </button>` : ''}
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function renderApps() {
+        const grid = document.getElementById('apps-grid');
+        grid.innerHTML = state.apps.map(app => {
+          const isBlocked = state.isLocked && app.guarded;
+          return `
+            <div class="relative rounded-xl border p-3 transition ${isBlocked ? 'bg-slate-900/95 border-amber-500/35' : 'bg-slate-900/65 border-slate-800 hover:border-slate-700'}">
+              <div class="flex items-start justify-between gap-1 mb-2.5">
+                <div class="w-8 h-8 rounded-lg bg-slate-800/90 flex items-center justify-center">
+                  <i data-lucide="${app.icon || 'app-window'}" class="w-4 h-4 ${isBlocked ? 'text-slate-500' : app.color || 'text-indigo-400'}"></i>
+                </div>
+                <button type="button" data-app-toggle="${app.id}" class="text-[10px] font-semibold px-1.5 py-0.5 rounded-md border transition ${app.guarded ? 'bg-amber-500/15 border-amber-500/30 text-amber-300' : 'bg-slate-800 border-slate-700 text-slate-400'}" title="Toggle whether this app is guarded in Lock Mode">
+                  ${app.guarded ? 'Guard' : 'Open'}
+                </button>
+              </div>
+              <button type="button" data-app-launch="${app.id}" class="w-full text-left group">
+                <div class="text-xs font-semibold ${isBlocked ? 'text-slate-400' : 'text-white'} truncate flex items-center gap-1">
+                  ${isBlocked ? '<i data-lucide="lock" class="w-3 h-3 text-amber-400 shrink-0"></i>' : ''}
+                  <span class="truncate">${escapeHtml(app.name)}</span>
+                </div>
+                <div class="text-[10px] mt-0.5 ${isBlocked ? 'text-amber-400/90' : 'text-emerald-400/90'}">
+                  ${isBlocked ? 'Blocked · Tap to test' : 'Allowed · Tap to open'}
+                </div>
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      function renderChat() {
+        const box = document.getElementById('chat-messages');
+        box.innerHTML = state.messages.map(m => {
+          const isUser = m.role === 'user';
+          return `
+            <div class="flex flex-col ${isUser ? 'items-end' : 'items-start'} animate-in">
+              <div class="max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs sm:text-[13px] leading-relaxed ${isUser ? 'bg-indigo-600 text-white rounded-br-sm' : 'bg-slate-800/90 border border-slate-700/70 text-slate-200 rounded-bl-sm'}">
+                ${formatSimpleMarkdown(m.text)}
+              </div>
+              <span class="text-[10px] text-slate-500 mt-1 px-1">${m.time || ''}</span>
+            </div>
+          `;
+        }).join('');
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function renderNotifications() {
+        const list = document.getElementById('notifications-list');
+        const badge = document.getElementById('shield-badge-count');
+        const mobileBadge = document.getElementById('mobile-shield-count');
+        const count = state.notifications.length;
+        badge.textContent = `${count} held`;
+        mobileBadge.textContent = String(count);
+
+        if (count === 0) {
+          list.innerHTML = `
+            <div class="rounded-xl border border-dashed border-slate-800 p-4 text-center text-xs text-slate-500">
+              Quiet right now. Click <strong>Test Ping</strong> to simulate a blocked notification.
+            </div>`;
+          return;
+        }
+
+        list.innerHTML = state.notifications.map(n => `
+          <div class="rounded-xl bg-slate-900/80 border border-slate-800 px-3 py-2 flex items-start justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <span class="font-semibold text-white">${escapeHtml(n.app)}</span>
+                <span class="text-[10px] px-1.5 py-0.5 rounded ${n.blocked ? 'bg-amber-500/15 text-amber-300' : 'bg-slate-800 text-slate-400'}">${n.blocked ? 'Held' : 'Delivered'}</span>
+              </div>
+              <p class="text-slate-400 mt-0.5 break-words">${escapeHtml(n.text)}</p>
+            </div>
+            <span class="text-[10px] text-slate-500 shrink-0">${n.time}</span>
+          </div>
+        `).join('');
+      }
+
+      function applyMobileTabVisibility() {
+        const isDesktop = window.innerWidth >= 1024;
+        const viewFocus = document.getElementById('view-focus');
+        const viewNeet = document.getElementById('view-neet');
+        const statusBanner = document.getElementById('status-banner');
+        const focusEl = document.getElementById('panel-focus');
+        const coachEl = document.getElementById('panel-coach');
+        const shieldEl = document.getElementById('panel-shield');
+
+        document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+          const active = btn.dataset.tab === state.activeMobileTab;
+          btn.className = active
+            ? 'mobile-tab-btn py-1.5 text-[11px] font-semibold rounded-lg bg-indigo-600 text-white transition'
+            : 'mobile-tab-btn py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition';
+        });
+
+        document.querySelectorAll('.desktop-view-btn').forEach(btn => {
+          const active = btn.dataset.view === state.activeDesktopView;
+          btn.className = active
+            ? 'desktop-view-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-indigo-600 text-white transition'
+            : 'desktop-view-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition';
+        });
+
+        if (isDesktop) {
+          const showNeet = state.activeDesktopView === 'neet';
+          viewFocus.classList.toggle('hidden', showNeet);
+          statusBanner.classList.toggle('hidden', showNeet);
+          viewNeet.classList.toggle('hidden', !showNeet);
+          viewNeet.classList.toggle('flex', showNeet);
+          focusEl.classList.remove('hidden');
+          coachEl.classList.remove('hidden');
+          shieldEl.classList.remove('hidden');
+        } else {
+          const showNeet = state.activeMobileTab === 'neet';
+          viewFocus.classList.toggle('hidden', showNeet);
+          statusBanner.classList.toggle('hidden', showNeet);
+          viewNeet.classList.toggle('hidden', !showNeet);
+          viewNeet.classList.toggle('flex', showNeet);
+          focusEl.classList.toggle('hidden', state.activeMobileTab !== 'focus');
+          coachEl.classList.toggle('hidden', state.activeMobileTab !== 'coach');
+          shieldEl.classList.toggle('hidden', state.activeMobileTab !== 'shield');
+        }
+      }
+
+      // === NEET Countdown & Day-Marking Table Logic ===
+      const STATUS_CYCLE = ['unmarked', 'done', 'partial', 'missed', 'rest'];
+      const STATUS_STYLES = {
+        unmarked: { label: '— Mark', cls: 'bg-slate-800/90 hover:bg-slate-700 border-slate-700 text-slate-400' },
+        done:     { label: '✓ Done', cls: 'bg-emerald-500/20 hover:bg-emerald-500/30 border-emerald-500/40 text-emerald-300' },
+        partial:  { label: '◐ Partial', cls: 'bg-amber-500/20 hover:bg-amber-500/30 border-amber-500/40 text-amber-300' },
+        missed:   { label: '✕ Missed', cls: 'bg-rose-500/20 hover:bg-rose-500/30 border-rose-500/40 text-rose-300' },
+        rest:     { label: 'Zz Rest', cls: 'bg-indigo-500/20 hover:bg-indigo-500/30 border-indigo-500/40 text-indigo-300' },
+      };
+
+      function toISODate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${day}`;
+      }
+
+      function parseISODate(iso) {
+        const parts = String(iso || '2027-05-02').split('-').map(Number);
+        return new Date(parts[0] || 2027, (parts[1] || 5) - 1, parts[2] || 2, 0, 0, 0, 0);
+      }
+
+      function getTodayISO() {
+        return toISODate(new Date());
+      }
+
+      function getStartISO() {
+        if (state.neetStartDate) return state.neetStartDate;
+        return getTodayISO();
+      }
+
+      function formatNeetDateLabel(iso) {
+        const d = parseISODate(iso);
+        const label = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+        return iso === '2027-05-02' ? `${label} (Tentative)` : label;
+      }
+
+      function getDateRangeArray(startISO, endISO) {
+        const start = parseISODate(startISO);
+        const end = parseISODate(endISO);
+        const dates = [];
+        if (start > end) return dates;
+        const cur = new Date(start);
+        let guard = 0;
+        while (cur <= end && guard < 1200) {
+          dates.push(toISODate(cur));
+          cur.setDate(cur.getDate() + 1);
+          guard++;
+        }
+        return dates;
+      }
+
+      function getNeetStats() {
+        const now = new Date();
+        const exam = parseISODate(state.neetExamDate);
+        exam.setHours(14, 0, 0, 0);
+        const diffMs = Math.max(0, exam.getTime() - now.getTime());
+        const daysLeft = Math.floor(diffMs / 86400000);
+        const hoursLeft = Math.floor((diffMs % 86400000) / 3600000);
+        const minsLeft = Math.floor((diffMs % 3600000) / 60000);
+        const secsLeft = Math.floor((diffMs % 60000) / 1000);
+
+        let done = 0;
+        let totalHours = 0;
+        Object.values(state.neetDays || {}).forEach(entry => {
+          if (entry && entry.status === 'done') done += 1;
+          const h = parseFloat(entry && entry.hours);
+          if (!isNaN(h) && h > 0) totalHours += h;
+        });
+
+        let streak = 0;
+        const cur = new Date();
+        cur.setHours(0, 0, 0, 0);
+        const todayEntry = state.neetDays[toISODate(cur)];
+        if (!todayEntry || (todayEntry.status !== 'done' && todayEntry.status !== 'partial')) {
+          cur.setDate(cur.getDate() - 1);
+        }
+        for (let i = 0; i < 400; i++) {
+          const e = state.neetDays[toISODate(cur)];
+          if (e && (e.status === 'done' || e.status === 'partial')) {
+            streak++;
+            cur.setDate(cur.getDate() - 1);
+          } else {
+            break;
+          }
+        }
+
+        return { daysLeft, hoursLeft, minsLeft, secsLeft, done, totalHours, streak };
+      }
+
+      function updateNeetCountdownTick() {
+        const stats = getNeetStats();
+        const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setTxt('cd-days', String(stats.daysLeft));
+        setTxt('cd-hours', String(stats.hoursLeft).padStart(2, '0'));
+        setTxt('cd-mins', String(stats.minsLeft).padStart(2, '0'));
+        setTxt('cd-secs', String(stats.secsLeft).padStart(2, '0'));
+        setTxt('neet-date-badge', formatNeetDateLabel(state.neetExamDate));
+        setTxt('strip-days-done', String(stats.done));
+        setTxt('strip-streak', `${stats.streak}d`);
+        setTxt('neet-stat-left', String(stats.daysLeft));
+        setTxt('neet-stat-done', String(stats.done));
+        setTxt('neet-stat-hours', `${stats.totalHours.toFixed(1)}h`);
+        setTxt('neet-stat-streak', `${stats.streak} day${stats.streak === 1 ? '' : 's'}`);
+      }
+
+      function getDayEntry(iso) {
+        if (!state.neetDays[iso]) {
+          state.neetDays[iso] = { status: 'unmarked', bio: false, chem: false, phys: false, hours: '', note: '' };
+        }
+        return state.neetDays[iso];
+      }
+
+      function renderNeetTracker() {
+        updateNeetCountdownTick();
+        const dates = getDateRangeArray(getStartISO(), state.neetExamDate);
+        const todayISO = getTodayISO();
+        const examDateObj = parseISODate(state.neetExamDate);
+
+        const monthsMap = new Map();
+        dates.forEach(iso => {
+          const key = iso.slice(0, 7);
+          if (!monthsMap.has(key)) {
+            const label = parseISODate(iso).toLocaleDateString('en-IN', { month: 'short', year: '2-digit' });
+            monthsMap.set(key, label);
+          }
+        });
+        const monthBox = document.getElementById('neet-month-filters');
+        if (monthBox) {
+          const chips = [{ key: 'all', label: `All (${dates.length}d)` }];
+          monthsMap.forEach((label, key) => chips.push({ key, label }));
+          monthBox.innerHTML = chips.map(c => `
+            <button type="button" data-month="${c.key}" class="neet-month-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition ${state.neetMonthFilter === c.key ? 'bg-cyan-500/20 border-cyan-400/40 text-cyan-200' : 'bg-slate-800/80 border-slate-700/70 text-slate-400 hover:text-slate-200'}">${c.label}</button>
+          `).join('');
+        }
+
+        const filtered = dates.filter(iso => {
+          if (state.neetMonthFilter !== 'all' && iso.slice(0, 7) !== state.neetMonthFilter) return false;
+          const status = (state.neetDays[iso] && state.neetDays[iso].status) || 'unmarked';
+          if (state.neetStatusFilter !== 'all' && status !== state.neetStatusFilter) return false;
+          return true;
+        });
+
+        const tbody = document.getElementById('neet-table-body');
+        if (!tbody) return;
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500 text-xs">No days match the selected filter.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(iso => {
+          const d = parseISODate(iso);
+          const diffDays = Math.round((examDateObj.getTime() - d.getTime()) / 86400000);
+          const isToday = iso === todayISO;
+          const isExam = iso === state.neetExamDate;
+          const entry = state.neetDays[iso] || { status: 'unmarked', bio: false, chem: false, phys: false, hours: '', note: '' };
+          const st = STATUS_STYLES[entry.status] || STATUS_STYLES.unmarked;
+          const dateLabel = d.toLocaleDateString('en-IN', { weekday: 'short', day: 'numeric', month: 'short' });
+          const rowHighlight = isExam
+            ? 'bg-cyan-950/35'
+            : isToday
+              ? 'bg-indigo-950/35'
+              : entry.status === 'done'
+                ? 'bg-emerald-950/15'
+                : 'hover:bg-slate-800/35';
+
+          return `
+            <tr id="neet-row-${iso}" class="${rowHighlight} transition">
+              <td class="py-2 px-3 font-bold tabular-nums ${isExam ? 'text-cyan-300' : isToday ? 'text-indigo-300' : 'text-slate-300'}">
+                ${isExam ? 'EXAM' : `D-${diffDays}`}
+              </td>
+              <td class="py-2 px-3 whitespace-nowrap">
+                <span class="font-medium ${isToday || isExam ? 'text-white' : 'text-slate-200'}">${dateLabel}</span>
+                ${isToday ? '<span class="ml-1.5 text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-indigo-500/25 text-indigo-300">Today</span>' : ''}
+              </td>
+              <td class="py-2 px-3">
+                <button type="button" data-day-status="${iso}" class="w-full px-2 py-1 rounded-lg text-[11px] font-semibold border transition ${st.cls}">${st.label}</button>
+              </td>
+              <td class="py-2 px-3">
+                <div class="flex items-center gap-1">
+                  <button type="button" data-day-subj="bio" data-iso="${iso}" class="px-1.5 py-0.5 rounded text-[10px] font-semibold border transition ${entry.bio ? 'bg-emerald-500/25 border-emerald-400/40 text-emerald-200' : 'bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300'}">Bio</button>
+                  <button type="button" data-day-subj="chem" data-iso="${iso}" class="px-1.5 py-0.5 rounded text-[10px] font-semibold border transition ${entry.chem ? 'bg-sky-500/25 border-sky-400/40 text-sky-200' : 'bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300'}">Chem</button>
+                  <button type="button" data-day-subj="phys" data-iso="${iso}" class="px-1.5 py-0.5 rounded text-[10px] font-semibold border transition ${entry.phys ? 'bg-violet-500/25 border-violet-400/40 text-violet-200' : 'bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300'}">Phys</button>
+                </div>
+              </td>
+              <td class="py-2 px-3">
+                <input type="number" step="0.5" min="0" max="24" data-day-hours="${iso}" value="${escapeHtml(entry.hours)}" placeholder="0" class="w-16 bg-slate-900/90 border border-slate-700/80 focus:border-cyan-500 rounded-lg px-2 py-1 text-xs text-white tabular-nums outline-none" />
+              </td>
+              <td class="py-2 px-3">
+                <input type="text" data-day-note="${iso}" value="${escapeHtml(entry.note)}" placeholder="e.g., NCERT Ecology + 50 PYQs" class="w-full min-w-[160px] bg-slate-900/80 border border-slate-800 focus:border-cyan-500 rounded-lg px-2.5 py-1 text-xs text-slate-200 placeholder-slate-600 outline-none" />
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function exportNeetCSV() {
+        const dates = getDateRangeArray(getStartISO(), state.neetExamDate);
+        const rows = [['Date', 'Status', 'Biology', 'Chemistry', 'Physics', 'Hours', 'Notes']];
+        dates.forEach(iso => {
+          const e = state.neetDays[iso] || {};
+          rows.push([
+            iso,
+            e.status || 'unmarked',
+            e.bio ? 'Yes' : 'No',
+            e.chem ? 'Yes' : 'No',
+            e.phys ? 'Yes' : 'No',
+            e.hours || '',
+            `"${String(e.note || '').replace(/"/g, '""')}"`
+          ]);
+        });
+        const csv = rows.map(r => r.join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'neet-study-tracker.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Exported NEET tracker to CSV.', 'emerald');
+      }
+
+      function renderAll() {
+        renderHeaderAndBanner();
+        renderTargets();
+        renderApps();
+        renderChat();
+        renderNotifications();
+        renderNeetTracker();
+        applyMobileTabVisibility();
+        lucide.createIcons();
+      }
+
+      // Event Bindings
+      document.getElementById('shield-toggle-btn').addEventListener('click', () => {
+        state.shieldEnabled = !state.shieldEnabled;
+        saveState();
+        renderHeaderAndBanner();
+        showToast(`Notification Shield turned ${state.shieldEnabled ? 'ON' : 'OFF'}.`, state.shieldEnabled ? 'amber' : 'indigo');
+      });
+
+      document.getElementById('lock-action-btn').addEventListener('click', () => {
+        if (state.isLocked) {
+          openOverrideModal();
+        } else {
+          engageLock();
+        }
+      });
+
+      document.getElementById('timer-toggle-btn').addEventListener('click', () => {
+        if (state.timerRunning) stopTimer();
+        else startTimer();
+      });
+
+      document.getElementById('timer-reset-btn').addEventListener('click', resetTimer);
+
+      document.getElementById('add-target-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('target-title-input');
+        const subject = document.getElementById('target-subject-select').value;
+        const title = input.value.trim();
+        if (!title) return;
+        state.targets.push({
+          id: 't_' + Date.now(),
+          title,
+          subject,
+          submitted: false,
+          proof: '',
+        });
+        input.value = '';
+        saveState();
+        renderAll();
+        showToast('Target added to your commitment list.', 'indigo');
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.targets.push({
+            id: 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+            title: btn.dataset.preset,
+            subject: btn.dataset.subject || 'General',
+            submitted: false,
+            proof: '',
+          });
+          saveState();
+          renderAll();
+          showToast('Preset target added.', 'indigo');
+        });
+      });
+
+      document.getElementById('targets-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        if (action === 'submit') {
+          openSubmitModal(id);
+        } else if (action === 'reopen') {
+          const t = state.targets.find(x => x.id === id);
+          if (t) { t.submitted = false; }
+          saveState();
+          renderAll();
+        } else if (action === 'delete') {
+          state.targets = state.targets.filter(x => x.id !== id);
+          saveState();
+          renderAll();
+          checkAutoUnlock();
+        }
+      });
+
+      document.getElementById('apps-grid').addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('button[data-app-toggle]');
+        if (toggleBtn) {
+          const app = state.apps.find(a => a.id === toggleBtn.dataset.appToggle);
+          if (!app) return;
+          if (state.isLocked && app.guarded) {
+            showToast("Can't unguard apps while Lock Mode is active!", 'amber');
+            return;
+          }
+          app.guarded = !app.guarded;
+          saveState();
+          renderApps();
+          lucide.createIcons();
+          return;
+        }
+        const launchBtn = e.target.closest('button[data-app-launch]');
+        if (launchBtn) {
+          const app = state.apps.find(a => a.id === launchBtn.dataset.appLaunch);
+          if (!app) return;
+          if (state.isLocked && app.guarded) {
+            openBlockedModal(app.name);
+          } else {
+            showToast(`${app.name} is unlocked — enjoy your break!`, 'emerald');
+          }
+        }
+      });
+
+      document.getElementById('chat-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('chat-input');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        pushMessage('user', text);
+        setTimeout(() => {
+          const reply = generateCoachReply(text);
+          pushMessage('ai', reply);
+        }, 280);
+      });
+
+      document.querySelectorAll('.coach-quick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const prompt = btn.dataset.prompt;
+          pushMessage('user', prompt);
+          setTimeout(() => pushMessage('ai', generateCoachReply(prompt)), 260);
+        });
+      });
+
+      document.getElementById('clear-chat-btn').addEventListener('click', () => {
+        state.messages = [DEFAULT_STATE.messages[0]];
+        saveState();
+        renderChat();
+      });
+
+      document.getElementById('simulate-notif-btn').addEventListener('click', simulateNotification);
+      document.getElementById('clear-notifs-btn').addEventListener('click', () => {
+        state.notifications = [];
+        saveState();
+        renderNotifications();
+      });
+
+      // Submit Modal
+      document.getElementById('submit-proof-input').addEventListener('input', (e) => {
+        const len = e.target.value.trim().length;
+        document.getElementById('submit-proof-count').textContent = `${len} / 10 min`;
+        if (len >= 10) document.getElementById('submit-proof-error').classList.add('hidden');
+      });
+      document.getElementById('submit-modal-close').addEventListener('click', closeSubmitModal);
+      document.getElementById('submit-modal-cancel').addEventListener('click', closeSubmitModal);
+      document.getElementById('submit-modal-confirm').addEventListener('click', () => {
+        const proof = document.getElementById('submit-proof-input').value.trim();
+        if (proof.length < 10) {
+          document.getElementById('submit-proof-error').classList.remove('hidden');
+          return;
+        }
+        const target = state.targets.find(t => t.id === submittingTargetId);
+        if (target) {
+          target.submitted = true;
+          target.proof = proof;
+          pushMessage('ai', `Logged **${target.title}** ✅\nProof saved: "${proof}"`);
+        }
+        closeSubmitModal();
+        saveState();
+        renderAll();
+        checkAutoUnlock();
+      });
+
+      // Blocked & Override Modals
+      document.getElementById('blocked-back-btn').addEventListener('click', closeBlockedModal);
+      document.getElementById('blocked-override-btn').addEventListener('click', openOverrideModal);
+      document.getElementById('override-close-btn').addEventListener('click', closeOverrideModal);
+      document.getElementById('override-cancel-btn').addEventListener('click', closeOverrideModal);
+      document.getElementById('override-confirm-btn').addEventListener('click', () => {
+        const reason = document.getElementById('override-reason-input').value.trim();
+        state.isLocked = false;
+        stopTimer();
+        closeOverrideModal();
+        saveState();
+        renderAll();
+        showToast('Lock Mode ended early.', 'rose');
+        pushMessage('ai', `Emergency unlock used ("${reason}"). No guilt—re-lock whenever you're ready to jump back in.`);
+      });
+
+      // Custom App Modal
+      const customAppModal = document.getElementById('custom-app-modal');
+      document.getElementById('add-custom-app-btn').addEventListener('click', () => {
+        customAppModal.classList.remove('hidden');
+        customAppModal.classList.add('flex');
+        document.getElementById('custom-app-name').focus();
+      });
+      document.getElementById('custom-app-close').addEventListener('click', () => {
+        customAppModal.classList.add('hidden');
+        customAppModal.classList.remove('flex');
+      });
+      document.getElementById('custom-app-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const input = document.getElementById('custom-app-name');
+        const name = input.value.trim();
+        if (!name) return;
+        state.apps.push({
+          id: 'app_' + Date.now(),
+          name,
+          icon: 'smartphone',
+          color: 'text-indigo-400',
+          guarded: true,
+        });
+        input.value = '';
+        customAppModal.classList.add('hidden');
+        customAppModal.classList.remove('flex');
+        saveState();
+        renderApps();
+        lucide.createIcons();
+        showToast(`${name} added to your guarded apps.`, 'indigo');
+      });
+
+      // Setup Guide Modal
+      const setupModal = document.getElementById('setup-modal');
+      const closeSetup = () => {
+        setupModal.classList.add('hidden');
+        setupModal.classList.remove('flex');
+      };
+      document.getElementById('setup-guide-btn').addEventListener('click', () => {
+        setupModal.classList.remove('hidden');
+        setupModal.classList.add('flex');
+      });
+      document.getElementById('setup-modal-close').addEventListener('click', closeSetup);
+      document.getElementById('setup-modal-ok').addEventListener('click', closeSetup);
+
+      // Mobile Tabs & Resize
+      document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeMobileTab = btn.dataset.tab;
+          applyMobileTabVisibility();
+        });
+      });
+      window.addEventListener('resize', applyMobileTabVisibility);
+
+      // NEET View Switchers & Events
+      document.querySelectorAll('.desktop-view-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeDesktopView = btn.dataset.view;
+          applyMobileTabVisibility();
+          lucide.createIcons();
+        });
+      });
+
+      document.getElementById('open-neet-tracker-btn').addEventListener('click', () => {
+        state.activeDesktopView = 'neet';
+        state.activeMobileTab = 'neet';
+        applyMobileTabVisibility();
+        renderNeetTracker();
+        lucide.createIcons();
+      });
+
+      const neetDateModal = document.getElementById('neet-date-modal');
+      const closeNeetDateModal = () => {
+        neetDateModal.classList.add('hidden');
+        neetDateModal.classList.remove('flex');
+      };
+      document.getElementById('edit-neet-date-btn').addEventListener('click', () => {
+        document.getElementById('neet-date-input').value = state.neetExamDate;
+        document.getElementById('neet-start-input').value = getStartISO();
+        neetDateModal.classList.remove('hidden');
+        neetDateModal.classList.add('flex');
+      });
+      document.getElementById('neet-date-modal-close').addEventListener('click', closeNeetDateModal);
+      document.getElementById('neet-date-reset-btn').addEventListener('click', () => {
+        state.neetExamDate = '2027-05-02';
+        state.neetStartDate = '';
+        state.neetMonthFilter = 'all';
+        saveState();
+        closeNeetDateModal();
+        renderNeetTracker();
+        showToast('Reset to 2 May 2027 (Tentative).', 'indigo');
+      });
+      document.getElementById('neet-date-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const examVal = document.getElementById('neet-date-input').value;
+        const startVal = document.getElementById('neet-start-input').value;
+        if (!examVal) return;
+        state.neetExamDate = examVal;
+        state.neetStartDate = startVal || '';
+        state.neetMonthFilter = 'all';
+        saveState();
+        closeNeetDateModal();
+        renderNeetTracker();
+        showToast('NEET exam date updated!', 'emerald');
+      });
+
+      document.getElementById('neet-month-filters').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-month]');
+        if (!btn) return;
+        state.neetMonthFilter = btn.dataset.month;
+        renderNeetTracker();
+      });
+
+      document.getElementById('neet-status-filter').addEventListener('change', (e) => {
+        state.neetStatusFilter = e.target.value;
+        renderNeetTracker();
+      });
+
+      document.getElementById('mark-today-done-btn').addEventListener('click', () => {
+        const today = getTodayISO();
+        const entry = getDayEntry(today);
+        entry.status = 'done';
+        saveState();
+        renderNeetTracker();
+        showToast("Today marked Done! Keep the streak alive 🔥", 'emerald');
+      });
+
+      document.getElementById('jump-today-btn').addEventListener('click', () => {
+        state.neetMonthFilter = 'all';
+        state.neetStatusFilter = 'all';
+        document.getElementById('neet-status-filter').value = 'all';
+        renderNeetTracker();
+        const row = document.getElementById(`neet-row-${getTodayISO()}`);
+        if (row) row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      });
+
+      document.getElementById('export-neet-csv-btn').addEventListener('click', exportNeetCSV);
+
+      document.getElementById('neet-table-body').addEventListener('click', (e) => {
+        const statusBtn = e.target.closest('button[data-day-status]');
+        if (statusBtn) {
+          const iso = statusBtn.dataset.dayStatus;
+          const entry = getDayEntry(iso);
+          const idx = STATUS_CYCLE.indexOf(entry.status || 'unmarked');
+          entry.status = STATUS_CYCLE[(idx + 1) % STATUS_CYCLE.length];
+          saveState();
+          renderNeetTracker();
+          return;
+        }
+        const subjBtn = e.target.closest('button[data-day-subj]');
+        if (subjBtn) {
+          const iso = subjBtn.dataset.iso;
+          const subj = subjBtn.dataset.daySubj;
+          const entry = getDayEntry(iso);
+          entry[subj] = !entry[subj];
+          saveState();
+          renderNeetTracker();
+        }
+      });
+
+      document.getElementById('neet-table-body').addEventListener('input', (e) => {
+        const hInput = e.target.closest('input[data-day-hours]');
+        if (hInput) {
+          const entry = getDayEntry(hInput.dataset.dayHours);
+          entry.hours = hInput.value;
+          saveState();
+          updateNeetCountdownTick();
+          return;
+        }
+        const nInput = e.target.closest('input[data-day-note]');
+        if (nInput) {
+          const entry = getDayEntry(nInput.dataset.dayNote);
+          entry.note = nInput.value;
+          saveState();
+        }
+      });
+
+      // Live countdown tick every second
+      setInterval(updateNeetCountdownTick, 1000);
+
+      // Initial render
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
