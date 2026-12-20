@@ -46,6 +46,7 @@
     .scroll-slim::-webkit-scrollbar { width: 6px; height: 6px; }
     .scroll-slim::-webkit-scrollbar-track { background: transparent; }
     .scroll-slim::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.28); border-radius: 999px; }
+    .scroll-slim { -webkit-overflow-scrolling: touch; }
     @keyframes pulse-ring {
       0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
       50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
@@ -103,13 +104,13 @@
 
   <!-- Mobile Tab Switcher -->
   <div class="lg:hidden sticky top-16 z-20 glass-strong border-b border-slate-800/80 px-4 py-2">
-    <div class="flex gap-1 overflow-x-auto scroll-slim bg-slate-900/90 p-1 rounded-xl border border-slate-800">
-      <button type="button" data-tab="focus" class="mobile-tab-btn shrink-0 flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg bg-indigo-600 text-white transition">Focus</button>
-      <button type="button" data-tab="neet" class="mobile-tab-btn shrink-0 flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">Days</button>
-      <button type="button" data-tab="chapters" class="mobile-tab-btn shrink-0 flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">Chapters</button>
-      <button type="button" data-tab="marks" class="mobile-tab-btn shrink-0 flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">Marks</button>
-      <button type="button" data-tab="coach" class="mobile-tab-btn shrink-0 flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">AI Coach</button>
-      <button type="button" data-tab="shield" class="mobile-tab-btn shrink-0 flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">
+    <div class="flex gap-1.5 overflow-x-auto scroll-slim bg-slate-900/90 p-1 rounded-xl border border-slate-800" style="touch-action: pan-x;">
+      <button type="button" data-tab="focus" class="mobile-tab-btn shrink-0 whitespace-nowrap px-3 py-1.5 text-[11px] font-semibold rounded-lg bg-indigo-600 text-white transition">Focus</button>
+      <button type="button" data-tab="neet" class="mobile-tab-btn shrink-0 whitespace-nowrap px-3 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">Days</button>
+      <button type="button" data-tab="chapters" class="mobile-tab-btn shrink-0 whitespace-nowrap px-3 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">Chapters</button>
+      <button type="button" data-tab="marks" class="mobile-tab-btn shrink-0 whitespace-nowrap px-3 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">Marks</button>
+      <button type="button" data-tab="coach" class="mobile-tab-btn shrink-0 whitespace-nowrap px-3 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">AI Coach</button>
+      <button type="button" data-tab="shield" class="mobile-tab-btn shrink-0 whitespace-nowrap px-3 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">
         Shield <span id="mobile-shield-count" class="ml-0.5 text-[9px] px-1 rounded bg-slate-800 text-amber-300">0</span>
       </button>
     </div>
@@ -504,7 +505,7 @@
         </div>
 
         <!-- Chapter Rows (Separated by Subject & Class sections) -->
-        <div id="chapters-list" class="flex flex-col gap-3 p-3.5 max-h-[620px] overflow-y-auto scroll-slim"></div>
+        <div id="chapters-list" class="flex flex-col gap-3 p-3.5"></div>
       </div>
     </section>
 
@@ -1600,8 +1601,8 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
         document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
           const active = btn.dataset.tab === state.activeMobileTab;
           btn.className = active
-            ? 'mobile-tab-btn shrink-0 flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg bg-indigo-600 text-white transition'
-            : 'mobile-tab-btn shrink-0 flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition';
+            ? 'mobile-tab-btn shrink-0 whitespace-nowrap px-3 py-1.5 text-[11px] font-semibold rounded-lg bg-indigo-600 text-white transition'
+            : 'mobile-tab-btn shrink-0 whitespace-nowrap px-3 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition';
         });
 
         document.querySelectorAll('.desktop-view-btn').forEach(btn => {
@@ -2099,7 +2100,7 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
           }).join('');
 
           return `
-            <div class="rounded-2xl border border-slate-800/90 bg-slate-900/50 overflow-hidden">
+            <div class="shrink-0 rounded-2xl border border-slate-800/90 bg-slate-900/50 overflow-hidden">
               <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 ${m.headerBg} border-b">
                 <div class="flex items-center gap-2">
                   <span class="text-xs sm:text-sm font-bold ${m.text}">${g.subj}</span>
