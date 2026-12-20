@@ -98,12 +98,13 @@
 
   <!-- Mobile Tab Switcher -->
   <div class="lg:hidden sticky top-16 z-20 glass-strong border-b border-slate-800/80 px-4 py-2">
-    <div class="grid grid-cols-4 gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
-      <button type="button" data-tab="focus" class="mobile-tab-btn py-1.5 text-[11px] font-semibold rounded-lg bg-indigo-600 text-white transition">Focus</button>
-      <button type="button" data-tab="neet" class="mobile-tab-btn py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">NEET</button>
-      <button type="button" data-tab="coach" class="mobile-tab-btn py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">AI Coach</button>
-      <button type="button" data-tab="shield" class="mobile-tab-btn py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">
-        Shield <span id="mobile-shield-count" class="ml-0.5 text-[10px] px-1 rounded bg-slate-800 text-amber-300">0</span>
+    <div class="grid grid-cols-5 gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+      <button type="button" data-tab="focus" class="mobile-tab-btn py-1.5 text-[10px] font-semibold rounded-lg bg-indigo-600 text-white transition">Focus</button>
+      <button type="button" data-tab="neet" class="mobile-tab-btn py-1.5 text-[10px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">NEET</button>
+      <button type="button" data-tab="chapters" class="mobile-tab-btn py-1.5 text-[10px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">Chapters</button>
+      <button type="button" data-tab="coach" class="mobile-tab-btn py-1.5 text-[10px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">AI Coach</button>
+      <button type="button" data-tab="shield" class="mobile-tab-btn py-1.5 text-[10px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">
+        Shield <span id="mobile-shield-count" class="ml-0.5 text-[9px] px-1 rounded bg-slate-800 text-amber-300">0</span>
       </button>
     </div>
   </div>
@@ -167,6 +168,10 @@
       <button type="button" data-view="neet" class="desktop-view-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">
         <i data-lucide="table-2" class="w-3.5 h-3.5 text-cyan-300"></i>
         <span>NEET Day Tracker</span>
+      </button>
+      <button type="button" data-view="chapters" class="desktop-view-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">
+        <i data-lucide="book-open-check" class="w-3.5 h-3.5 text-emerald-300"></i>
+        <span>Chapters (Bio/Math/Phy/Chem)</span>
       </button>
     </div>
 
@@ -240,6 +245,7 @@
                 <option value="Biology">Biology</option>
                 <option value="Chemistry">Chemistry</option>
                 <option value="Physics">Physics</option>
+                <option value="Maths">Maths</option>
                 <option value="General">General</option>
                 <option value="Math">Math</option>
                 <option value="Science">Science</option>
@@ -431,6 +437,65 @@
         </div>
       </div>
     </section>
+
+    <!-- Chapter-wise Tracker View -->
+    <section id="view-chapters" class="hidden flex-col gap-4 animate-in">
+      <!-- Subject Progress Cards -->
+      <div id="chapter-stats-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+
+      <!-- Main Chapter List Card -->
+      <div class="glass rounded-2xl overflow-hidden">
+        <div class="p-4 border-b border-slate-800/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2">
+              <i data-lucide="book-open-check" class="w-4 h-4 text-emerald-400"></i>
+              Chapter-wise Syllabus Tracker
+            </h3>
+            <p class="text-xs text-slate-400 mt-0.5">Tap a chapter checkbox to mark it completed, toggle R1 / R2 / PYQ, or send it straight to your daily targets.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span id="chapters-overall-badge" class="text-xs font-bold px-2.5 py-1 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/25 tabular-nums">0 / 0 done</span>
+            <button id="add-chapter-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+              <span>Add Chapter</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Filters Toolbar -->
+        <div class="p-3.5 border-b border-slate-800/70 bg-slate-900/40 flex flex-col gap-2.5">
+          <div class="flex flex-wrap items-center gap-1.5" id="chapter-subject-tabs">
+            <button type="button" data-ch-subj="All" class="ch-subj-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">All</button>
+            <button type="button" data-ch-subj="Biology" class="ch-subj-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">Biology</button>
+            <button type="button" data-ch-subj="Chemistry" class="ch-subj-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">Chemistry</button>
+            <button type="button" data-ch-subj="Physics" class="ch-subj-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">Physics</button>
+            <button type="button" data-ch-subj="Maths" class="ch-subj-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition">Maths</button>
+          </div>
+
+          <div class="flex flex-col sm:flex-row gap-2">
+            <div class="relative flex-1">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input id="chapter-search-input" type="text" placeholder="Search chapter name..." class="w-full bg-slate-900 border border-slate-700/80 focus:border-emerald-500 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white placeholder-slate-500 outline-none" />
+            </div>
+            <div class="flex gap-2">
+              <select id="chapter-class-filter" class="bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 outline-none">
+                <option value="All">Class 11 & 12</option>
+                <option value="11">Class 11</option>
+                <option value="12">Class 12</option>
+              </select>
+              <select id="chapter-status-filter" class="bg-slate-900 border border-slate-700/80 rounded-xl px-2.5 py-1.5 text-xs text-slate-200 outline-none">
+                <option value="All">All Status</option>
+                <option value="Pending">Pending</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Chapter Rows -->
+        <div id="chapters-list" class="divide-y divide-slate-800/60 max-h-[580px] overflow-y-auto scroll-slim"></div>
+      </div>
+    </section>
   </main>
 
   <!-- Submit Target Proof Modal -->
@@ -592,6 +657,34 @@
     </div>
   </div>
 
+  <!-- Add Custom Chapter Modal -->
+  <div id="add-chapter-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-950/80 backdrop-blur-sm p-4">
+    <div class="glass-strong rounded-2xl max-w-sm w-full p-5 shadow-2xl animate-in">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-sm font-bold text-white">Add Custom Chapter</h3>
+        <button id="add-chapter-close" type="button" class="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <form id="add-chapter-form" class="flex flex-col gap-3">
+        <input id="new-chapter-title" type="text" placeholder="e.g., Biomolecules (Extra Notes)" class="bg-slate-900 border border-slate-700 focus:border-indigo-500 rounded-xl px-3 py-2 text-sm text-white placeholder-slate-500 outline-none" />
+        <div class="grid grid-cols-2 gap-2">
+          <select id="new-chapter-subject" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 outline-none">
+            <option value="Biology">Biology</option>
+            <option value="Chemistry">Chemistry</option>
+            <option value="Physics">Physics</option>
+            <option value="Maths">Maths</option>
+          </select>
+          <select id="new-chapter-class" class="bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-2 text-xs text-slate-200 outline-none">
+            <option value="11">Class 11</option>
+            <option value="12">Class 12</option>
+          </select>
+        </div>
+        <button type="submit" class="w-full py-2 rounded-xl text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">Save Chapter</button>
+      </form>
+    </div>
+  </div>
+
   <script>
     (function () {
       const STORAGE_KEY = 'studylock_ai_state_v1';
@@ -614,6 +707,126 @@
         { app: 'X / Twitter', text: 'Trending now in your feed' },
         { app: 'Mobile Games', text: 'Daily bonus reward expires in 2 hours!' },
         { app: 'Reddit', text: 'Popular post in a community you visited' },
+      ];
+
+      const DEFAULT_CHAPTERS = [
+        // Biology - Class 11
+        { id: 'bio11_1', subject: 'Biology', cls: '11', title: 'The Living World' },
+        { id: 'bio11_2', subject: 'Biology', cls: '11', title: 'Biological Classification' },
+        { id: 'bio11_3', subject: 'Biology', cls: '11', title: 'Plant Kingdom' },
+        { id: 'bio11_4', subject: 'Biology', cls: '11', title: 'Animal Kingdom' },
+        { id: 'bio11_5', subject: 'Biology', cls: '11', title: 'Morphology of Flowering Plants' },
+        { id: 'bio11_6', subject: 'Biology', cls: '11', title: 'Anatomy of Flowering Plants' },
+        { id: 'bio11_7', subject: 'Biology', cls: '11', title: 'Structural Organisation in Animals' },
+        { id: 'bio11_8', subject: 'Biology', cls: '11', title: 'Cell: The Unit of Life' },
+        { id: 'bio11_9', subject: 'Biology', cls: '11', title: 'Biomolecules' },
+        { id: 'bio11_10', subject: 'Biology', cls: '11', title: 'Cell Cycle and Cell Division' },
+        { id: 'bio11_11', subject: 'Biology', cls: '11', title: 'Photosynthesis in Higher Plants' },
+        { id: 'bio11_12', subject: 'Biology', cls: '11', title: 'Respiration in Plants' },
+        { id: 'bio11_13', subject: 'Biology', cls: '11', title: 'Plant Growth and Development' },
+        { id: 'bio11_14', subject: 'Biology', cls: '11', title: 'Breathing and Exchange of Gases' },
+        { id: 'bio11_15', subject: 'Biology', cls: '11', title: 'Body Fluids and Circulation' },
+        { id: 'bio11_16', subject: 'Biology', cls: '11', title: 'Excretory Products and their Elimination' },
+        { id: 'bio11_17', subject: 'Biology', cls: '11', title: 'Locomotion and Movement' },
+        { id: 'bio11_18', subject: 'Biology', cls: '11', title: 'Neural Control and Coordination' },
+        { id: 'bio11_19', subject: 'Biology', cls: '11', title: 'Chemical Coordination and Integration' },
+        // Biology - Class 12
+        { id: 'bio12_1', subject: 'Biology', cls: '12', title: 'Sexual Reproduction in Flowering Plants' },
+        { id: 'bio12_2', subject: 'Biology', cls: '12', title: 'Human Reproduction' },
+        { id: 'bio12_3', subject: 'Biology', cls: '12', title: 'Reproductive Health' },
+        { id: 'bio12_4', subject: 'Biology', cls: '12', title: 'Principles of Inheritance and Variation' },
+        { id: 'bio12_5', subject: 'Biology', cls: '12', title: 'Molecular Basis of Inheritance' },
+        { id: 'bio12_6', subject: 'Biology', cls: '12', title: 'Evolution' },
+        { id: 'bio12_7', subject: 'Biology', cls: '12', title: 'Human Health and Disease' },
+        { id: 'bio12_8', subject: 'Biology', cls: '12', title: 'Microbes in Human Welfare' },
+        { id: 'bio12_9', subject: 'Biology', cls: '12', title: 'Biotechnology: Principles and Processes' },
+        { id: 'bio12_10', subject: 'Biology', cls: '12', title: 'Biotechnology and its Applications' },
+        { id: 'bio12_11', subject: 'Biology', cls: '12', title: 'Organisms and Populations' },
+        { id: 'bio12_12', subject: 'Biology', cls: '12', title: 'Ecosystem' },
+        { id: 'bio12_13', subject: 'Biology', cls: '12', title: 'Biodiversity and Conservation' },
+
+        // Chemistry - Class 11
+        { id: 'chem11_1', subject: 'Chemistry', cls: '11', title: 'Some Basic Concepts of Chemistry' },
+        { id: 'chem11_2', subject: 'Chemistry', cls: '11', title: 'Structure of Atom' },
+        { id: 'chem11_3', subject: 'Chemistry', cls: '11', title: 'Classification of Elements & Periodicity' },
+        { id: 'chem11_4', subject: 'Chemistry', cls: '11', title: 'Chemical Bonding & Molecular Structure' },
+        { id: 'chem11_5', subject: 'Chemistry', cls: '11', title: 'Thermodynamics' },
+        { id: 'chem11_6', subject: 'Chemistry', cls: '11', title: 'Equilibrium' },
+        { id: 'chem11_7', subject: 'Chemistry', cls: '11', title: 'Redox Reactions' },
+        { id: 'chem11_8', subject: 'Chemistry', cls: '11', title: 'Organic Chemistry: Basic Principles (GOC)' },
+        { id: 'chem11_9', subject: 'Chemistry', cls: '11', title: 'Hydrocarbons' },
+        // Chemistry - Class 12
+        { id: 'chem12_1', subject: 'Chemistry', cls: '12', title: 'Solutions' },
+        { id: 'chem12_2', subject: 'Chemistry', cls: '12', title: 'Electrochemistry' },
+        { id: 'chem12_3', subject: 'Chemistry', cls: '12', title: 'Chemical Kinetics' },
+        { id: 'chem12_4', subject: 'Chemistry', cls: '12', title: 'd- and f-Block Elements' },
+        { id: 'chem12_5', subject: 'Chemistry', cls: '12', title: 'Coordination Compounds' },
+        { id: 'chem12_6', subject: 'Chemistry', cls: '12', title: 'Haloalkanes and Haloarenes' },
+        { id: 'chem12_7', subject: 'Chemistry', cls: '12', title: 'Alcohols, Phenols and Ethers' },
+        { id: 'chem12_8', subject: 'Chemistry', cls: '12', title: 'Aldehydes, Ketones & Carboxylic Acids' },
+        { id: 'chem12_9', subject: 'Chemistry', cls: '12', title: 'Amines' },
+        { id: 'chem12_10', subject: 'Chemistry', cls: '12', title: 'Biomolecules' },
+
+        // Physics - Class 11
+        { id: 'phy11_1', subject: 'Physics', cls: '11', title: 'Units and Measurements' },
+        { id: 'phy11_2', subject: 'Physics', cls: '11', title: 'Motion in a Straight Line' },
+        { id: 'phy11_3', subject: 'Physics', cls: '11', title: 'Motion in a Plane' },
+        { id: 'phy11_4', subject: 'Physics', cls: '11', title: 'Laws of Motion' },
+        { id: 'phy11_5', subject: 'Physics', cls: '11', title: 'Work, Energy and Power' },
+        { id: 'phy11_6', subject: 'Physics', cls: '11', title: 'System of Particles & Rotational Motion' },
+        { id: 'phy11_7', subject: 'Physics', cls: '11', title: 'Gravitation' },
+        { id: 'phy11_8', subject: 'Physics', cls: '11', title: 'Mechanical Properties of Solids' },
+        { id: 'phy11_9', subject: 'Physics', cls: '11', title: 'Mechanical Properties of Fluids' },
+        { id: 'phy11_10', subject: 'Physics', cls: '11', title: 'Thermal Properties of Matter' },
+        { id: 'phy11_11', subject: 'Physics', cls: '11', title: 'Thermodynamics' },
+        { id: 'phy11_12', subject: 'Physics', cls: '11', title: 'Kinetic Theory of Gases' },
+        { id: 'phy11_13', subject: 'Physics', cls: '11', title: 'Oscillations' },
+        { id: 'phy11_14', subject: 'Physics', cls: '11', title: 'Waves' },
+        // Physics - Class 12
+        { id: 'phy12_1', subject: 'Physics', cls: '12', title: 'Electric Charges and Fields' },
+        { id: 'phy12_2', subject: 'Physics', cls: '12', title: 'Electrostatic Potential and Capacitance' },
+        { id: 'phy12_3', subject: 'Physics', cls: '12', title: 'Current Electricity' },
+        { id: 'phy12_4', subject: 'Physics', cls: '12', title: 'Moving Charges and Magnetism' },
+        { id: 'phy12_5', subject: 'Physics', cls: '12', title: 'Magnetism and Matter' },
+        { id: 'phy12_6', subject: 'Physics', cls: '12', title: 'Electromagnetic Induction' },
+        { id: 'phy12_7', subject: 'Physics', cls: '12', title: 'Alternating Current' },
+        { id: 'phy12_8', subject: 'Physics', cls: '12', title: 'Electromagnetic Waves' },
+        { id: 'phy12_9', subject: 'Physics', cls: '12', title: 'Ray Optics and Optical Instruments' },
+        { id: 'phy12_10', subject: 'Physics', cls: '12', title: 'Wave Optics' },
+        { id: 'phy12_11', subject: 'Physics', cls: '12', title: 'Dual Nature of Radiation and Matter' },
+        { id: 'phy12_12', subject: 'Physics', cls: '12', title: 'Atoms' },
+        { id: 'phy12_13', subject: 'Physics', cls: '12', title: 'Nuclei' },
+        { id: 'phy12_14', subject: 'Physics', cls: '12', title: 'Semiconductor Electronics' },
+
+        // Maths - Class 11
+        { id: 'math11_1', subject: 'Maths', cls: '11', title: 'Sets' },
+        { id: 'math11_2', subject: 'Maths', cls: '11', title: 'Relations and Functions' },
+        { id: 'math11_3', subject: 'Maths', cls: '11', title: 'Trigonometric Functions' },
+        { id: 'math11_4', subject: 'Maths', cls: '11', title: 'Complex Numbers & Quadratic Equations' },
+        { id: 'math11_5', subject: 'Maths', cls: '11', title: 'Linear Inequalities' },
+        { id: 'math11_6', subject: 'Maths', cls: '11', title: 'Permutations and Combinations' },
+        { id: 'math11_7', subject: 'Maths', cls: '11', title: 'Binomial Theorem' },
+        { id: 'math11_8', subject: 'Maths', cls: '11', title: 'Sequences and Series' },
+        { id: 'math11_9', subject: 'Maths', cls: '11', title: 'Straight Lines' },
+        { id: 'math11_10', subject: 'Maths', cls: '11', title: 'Conic Sections' },
+        { id: 'math11_11', subject: 'Maths', cls: '11', title: 'Introduction to 3D Geometry' },
+        { id: 'math11_12', subject: 'Maths', cls: '11', title: 'Limits and Derivatives' },
+        { id: 'math11_13', subject: 'Maths', cls: '11', title: 'Statistics' },
+        { id: 'math11_14', subject: 'Maths', cls: '11', title: 'Probability' },
+        // Maths - Class 12
+        { id: 'math12_1', subject: 'Maths', cls: '12', title: 'Relations and Functions (XII)' },
+        { id: 'math12_2', subject: 'Maths', cls: '12', title: 'Inverse Trigonometric Functions' },
+        { id: 'math12_3', subject: 'Maths', cls: '12', title: 'Matrices' },
+        { id: 'math12_4', subject: 'Maths', cls: '12', title: 'Determinants' },
+        { id: 'math12_5', subject: 'Maths', cls: '12', title: 'Continuity and Differentiability' },
+        { id: 'math12_6', subject: 'Maths', cls: '12', title: 'Application of Derivatives' },
+        { id: 'math12_7', subject: 'Maths', cls: '12', title: 'Integrals' },
+        { id: 'math12_8', subject: 'Maths', cls: '12', title: 'Application of Integrals' },
+        { id: 'math12_9', subject: 'Maths', cls: '12', title: 'Differential Equations' },
+        { id: 'math12_10', subject: 'Maths', cls: '12', title: 'Vector Algebra' },
+        { id: 'math12_11', subject: 'Maths', cls: '12', title: 'Three Dimensional Geometry' },
+        { id: 'math12_12', subject: 'Maths', cls: '12', title: 'Linear Programming' },
+        { id: 'math12_13', subject: 'Maths', cls: '12', title: 'Probability (XII)' },
       ];
 
       const DEFAULT_STATE = {
@@ -642,7 +855,13 @@
         neetStartDate: '',
         neetMonthFilter: 'all',
         neetStatusFilter: 'all',
-        neetDays: {}
+        neetDays: {},
+        customChapters: [],
+        chapterProgress: {},
+        chapterSubjectFilter: 'All',
+        chapterClassFilter: 'All',
+        chapterStatusFilter: 'All',
+        chapterSearch: ''
       };
 
       let state = loadState();
@@ -672,6 +891,8 @@
               neetExamDate: parsed.neetExamDate || '2027-05-02',
               neetStartDate: parsed.neetStartDate || '',
               neetDays: parsed.neetDays && typeof parsed.neetDays === 'object' ? parsed.neetDays : {},
+              customChapters: Array.isArray(parsed.customChapters) ? parsed.customChapters : [],
+              chapterProgress: parsed.chapterProgress && typeof parsed.chapterProgress === 'object' ? parsed.chapterProgress : {},
             };
           }
         } catch (e) { /* ignore storage errors */ }
@@ -692,6 +913,8 @@
             neetExamDate: state.neetExamDate,
             neetStartDate: state.neetStartDate,
             neetDays: state.neetDays,
+            customChapters: state.customChapters,
+            chapterProgress: state.chapterProgress,
           }));
         } catch (e) { /* ignore storage errors */ }
       }
@@ -1183,6 +1406,7 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
         const isDesktop = window.innerWidth >= 1024;
         const viewFocus = document.getElementById('view-focus');
         const viewNeet = document.getElementById('view-neet');
+        const viewChapters = document.getElementById('view-chapters');
         const statusBanner = document.getElementById('status-banner');
         const focusEl = document.getElementById('panel-focus');
         const coachEl = document.getElementById('panel-coach');
@@ -1191,8 +1415,8 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
         document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
           const active = btn.dataset.tab === state.activeMobileTab;
           btn.className = active
-            ? 'mobile-tab-btn py-1.5 text-[11px] font-semibold rounded-lg bg-indigo-600 text-white transition'
-            : 'mobile-tab-btn py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition';
+            ? 'mobile-tab-btn py-1.5 text-[10px] font-semibold rounded-lg bg-indigo-600 text-white transition'
+            : 'mobile-tab-btn py-1.5 text-[10px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition';
         });
 
         document.querySelectorAll('.desktop-view-btn').forEach(btn => {
@@ -1203,23 +1427,29 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
         });
 
         if (isDesktop) {
-          const showNeet = state.activeDesktopView === 'neet';
-          viewFocus.classList.toggle('hidden', showNeet);
-          statusBanner.classList.toggle('hidden', showNeet);
-          viewNeet.classList.toggle('hidden', !showNeet);
-          viewNeet.classList.toggle('flex', showNeet);
+          const v = state.activeDesktopView;
+          const showFocus = v === 'focus';
+          viewFocus.classList.toggle('hidden', !showFocus);
+          statusBanner.classList.toggle('hidden', !showFocus);
+          viewNeet.classList.toggle('hidden', v !== 'neet');
+          viewNeet.classList.toggle('flex', v === 'neet');
+          viewChapters.classList.toggle('hidden', v !== 'chapters');
+          viewChapters.classList.toggle('flex', v === 'chapters');
           focusEl.classList.remove('hidden');
           coachEl.classList.remove('hidden');
           shieldEl.classList.remove('hidden');
         } else {
-          const showNeet = state.activeMobileTab === 'neet';
-          viewFocus.classList.toggle('hidden', showNeet);
-          statusBanner.classList.toggle('hidden', showNeet);
-          viewNeet.classList.toggle('hidden', !showNeet);
-          viewNeet.classList.toggle('flex', showNeet);
-          focusEl.classList.toggle('hidden', state.activeMobileTab !== 'focus');
-          coachEl.classList.toggle('hidden', state.activeMobileTab !== 'coach');
-          shieldEl.classList.toggle('hidden', state.activeMobileTab !== 'shield');
+          const t = state.activeMobileTab;
+          const showFocusGrid = (t === 'focus' || t === 'coach' || t === 'shield');
+          viewFocus.classList.toggle('hidden', !showFocusGrid);
+          statusBanner.classList.toggle('hidden', !showFocusGrid);
+          viewNeet.classList.toggle('hidden', t !== 'neet');
+          viewNeet.classList.toggle('flex', t === 'neet');
+          viewChapters.classList.toggle('hidden', t !== 'chapters');
+          viewChapters.classList.toggle('flex', t === 'chapters');
+          focusEl.classList.toggle('hidden', t !== 'focus');
+          coachEl.classList.toggle('hidden', t !== 'coach');
+          shieldEl.classList.toggle('hidden', t !== 'shield');
         }
       }
 
@@ -1447,6 +1677,108 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
         showToast('Exported NEET tracker to CSV.', 'emerald');
       }
 
+      // === Chapter-wise Syllabus Tracker Logic ===
+      const SUBJ_META = {
+        Biology:   { text: 'text-emerald-300', bar: 'from-emerald-500 to-teal-400', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
+        Chemistry: { text: 'text-sky-300', bar: 'from-sky-500 to-cyan-400', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
+        Physics:   { text: 'text-violet-300', bar: 'from-violet-500 to-fuchsia-400', badge: 'bg-violet-500/15 text-violet-300 border-violet-500/30' },
+        Maths:     { text: 'text-amber-300', bar: 'from-amber-500 to-orange-400', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+      };
+
+      function getAllChapters() {
+        return DEFAULT_CHAPTERS.concat(Array.isArray(state.customChapters) ? state.customChapters : []);
+      }
+
+      function getChapterState(id) {
+        if (!state.chapterProgress[id]) {
+          state.chapterProgress[id] = { done: false, r1: false, r2: false, pyq: false };
+        }
+        return state.chapterProgress[id];
+      }
+
+      function renderChapters() {
+        const all = getAllChapters();
+        const statsGrid = document.getElementById('chapter-stats-grid');
+        const overallBadge = document.getElementById('chapters-overall-badge');
+        const listEl = document.getElementById('chapters-list');
+        if (!statsGrid || !listEl) return;
+
+        let totalDone = 0;
+        const subjects = ['Biology', 'Chemistry', 'Physics', 'Maths'];
+        const cardsHtml = subjects.map(subj => {
+          const items = all.filter(c => c.subject === subj);
+          const done = items.filter(c => state.chapterProgress[c.id] && state.chapterProgress[c.id].done).length;
+          totalDone += done;
+          const pct = items.length ? Math.round((done / items.length) * 100) : 0;
+          const m = SUBJ_META[subj];
+          return `
+            <button type="button" data-card-subj="${subj}" class="glass rounded-2xl p-3.5 text-left hover:border-slate-600 transition border ${state.chapterSubjectFilter === subj ? 'border-slate-500 ring-1 ring-slate-500/40' : 'border-slate-800/80'}">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold ${m.text}">${subj}</span>
+                <span class="text-[11px] font-bold text-white tabular-nums">${done}/${items.length}</span>
+              </div>
+              <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-2">
+                <div class="h-full bg-gradient-to-r ${m.bar} rounded-full transition-all duration-300" style="width:${pct}%"></div>
+              </div>
+              <div class="text-[10px] text-slate-400 mt-1">${pct}% completed</div>
+            </button>
+          `;
+        }).join('');
+        statsGrid.innerHTML = cardsHtml;
+        if (overallBadge) overallBadge.textContent = `${totalDone} / ${all.length} done`;
+
+        // Style subject tabs
+        document.querySelectorAll('.ch-subj-btn').forEach(btn => {
+          const active = btn.dataset.chSubj === state.chapterSubjectFilter;
+          btn.className = active
+            ? 'ch-subj-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
+            : 'ch-subj-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-slate-800/80 border-slate-700/70 text-slate-400 hover:text-slate-200';
+        });
+
+        const q = (state.chapterSearch || '').toLowerCase().trim();
+        const filtered = all.filter(c => {
+          if (state.chapterSubjectFilter !== 'All' && c.subject !== state.chapterSubjectFilter) return false;
+          if (state.chapterClassFilter !== 'All' && c.cls !== state.chapterClassFilter) return false;
+          const p = state.chapterProgress[c.id] || {};
+          if (state.chapterStatusFilter === 'Completed' && !p.done) return false;
+          if (state.chapterStatusFilter === 'Pending' && p.done) return false;
+          if (q && !c.title.toLowerCase().includes(q) && !c.subject.toLowerCase().includes(q)) return false;
+          return true;
+        });
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `<div class="p-8 text-center text-xs text-slate-500">No chapters match your filters.</div>`;
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(c => {
+          const p = state.chapterProgress[c.id] || { done: false, r1: false, r2: false, pyq: false };
+          const m = SUBJ_META[c.subject] || SUBJ_META.Biology;
+          return `
+            <div class="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition ${p.done ? 'bg-emerald-950/15' : 'hover:bg-slate-800/35'}">
+              <div class="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
+                <button type="button" data-ch-toggle="${c.id}" class="w-5 h-5 mt-0.5 sm:mt-0 rounded-md border flex items-center justify-center shrink-0 transition ${p.done ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'bg-slate-900 border-slate-600 hover:border-emerald-400 text-transparent'}" title="Mark completed">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                </button>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${m.badge}">${c.subject}</span>
+                    <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">Class ${c.cls}</span>
+                  </div>
+                  <p class="text-xs sm:text-sm font-medium mt-0.5 break-words ${p.done ? 'text-emerald-200/80 line-through decoration-emerald-500/60' : 'text-white'}">${escapeHtml(c.title)}</p>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0 pl-7 sm:pl-0">
+                <button type="button" data-ch-flag="r1" data-id="${c.id}" class="px-2 py-1 rounded-md text-[10px] font-semibold border transition ${p.r1 ? 'bg-indigo-500/25 border-indigo-400/40 text-indigo-200' : 'bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300'}" title="Revision 1">R1</button>
+                <button type="button" data-ch-flag="r2" data-id="${c.id}" class="px-2 py-1 rounded-md text-[10px] font-semibold border transition ${p.r2 ? 'bg-cyan-500/25 border-cyan-400/40 text-cyan-200' : 'bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300'}" title="Revision 2">R2</button>
+                <button type="button" data-ch-flag="pyq" data-id="${c.id}" class="px-2 py-1 rounded-md text-[10px] font-semibold border transition ${p.pyq ? 'bg-amber-500/25 border-amber-400/40 text-amber-200' : 'bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300'}" title="PYQs Done">PYQ</button>
+                <button type="button" data-ch-target="${c.id}" class="px-2 py-1 rounded-md text-[10px] font-semibold bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white border border-slate-700 transition" title="Add to Committed Study Targets">+ Target</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
       function renderAll() {
         renderHeaderAndBanner();
         renderTargets();
@@ -1454,6 +1786,7 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
         renderChat();
         renderNotifications();
         renderNeetTracker();
+        renderChapters();
         applyMobileTabVisibility();
         lucide.createIcons();
       }
@@ -1817,6 +2150,111 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
 
       // Live countdown tick every second
       setInterval(updateNeetCountdownTick, 1000);
+
+      // Chapter Tracker Events
+      document.getElementById('chapter-stats-grid').addEventListener('click', (e) => {
+        const card = e.target.closest('button[data-card-subj]');
+        if (!card) return;
+        const subj = card.dataset.cardSubj;
+        state.chapterSubjectFilter = state.chapterSubjectFilter === subj ? 'All' : subj;
+        renderChapters();
+        lucide.createIcons();
+      });
+
+      document.getElementById('chapter-subject-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-ch-subj]');
+        if (!btn) return;
+        state.chapterSubjectFilter = btn.dataset.chSubj;
+        renderChapters();
+        lucide.createIcons();
+      });
+
+      document.getElementById('chapter-class-filter').addEventListener('change', (e) => {
+        state.chapterClassFilter = e.target.value;
+        renderChapters();
+        lucide.createIcons();
+      });
+
+      document.getElementById('chapter-status-filter').addEventListener('change', (e) => {
+        state.chapterStatusFilter = e.target.value;
+        renderChapters();
+        lucide.createIcons();
+      });
+
+      document.getElementById('chapter-search-input').addEventListener('input', (e) => {
+        state.chapterSearch = e.target.value;
+        renderChapters();
+        lucide.createIcons();
+      });
+
+      document.getElementById('chapters-list').addEventListener('click', (e) => {
+        const toggleBtn = e.target.closest('button[data-ch-toggle]');
+        if (toggleBtn) {
+          const p = getChapterState(toggleBtn.dataset.chToggle);
+          p.done = !p.done;
+          saveState();
+          renderChapters();
+          lucide.createIcons();
+          if (p.done) showToast('Chapter marked completed! ✅', 'emerald');
+          return;
+        }
+        const flagBtn = e.target.closest('button[data-ch-flag]');
+        if (flagBtn) {
+          const p = getChapterState(flagBtn.dataset.id);
+          const f = flagBtn.dataset.chFlag;
+          p[f] = !p[f];
+          saveState();
+          renderChapters();
+          lucide.createIcons();
+          return;
+        }
+        const targetBtn = e.target.closest('button[data-ch-target]');
+        if (targetBtn) {
+          const ch = getAllChapters().find(c => c.id === targetBtn.dataset.chTarget);
+          if (!ch) return;
+          state.targets.push({
+            id: 't_' + Date.now(),
+            title: `Complete ${ch.title} (Class ${ch.cls})`,
+            subject: ch.subject,
+            submitted: false,
+            proof: '',
+          });
+          saveState();
+          renderTargets();
+          lucide.createIcons();
+          showToast(`Added "${ch.title}" to Focus Targets!`, 'indigo');
+        }
+      });
+
+      const addChapterModal = document.getElementById('add-chapter-modal');
+      document.getElementById('add-chapter-btn').addEventListener('click', () => {
+        addChapterModal.classList.remove('hidden');
+        addChapterModal.classList.add('flex');
+        document.getElementById('new-chapter-title').focus();
+      });
+      document.getElementById('add-chapter-close').addEventListener('click', () => {
+        addChapterModal.classList.add('hidden');
+        addChapterModal.classList.remove('flex');
+      });
+      document.getElementById('add-chapter-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const titleInput = document.getElementById('new-chapter-title');
+        const title = titleInput.value.trim();
+        if (!title) return;
+        state.customChapters.push({
+          id: 'cust_' + Date.now(),
+          subject: document.getElementById('new-chapter-subject').value,
+          cls: document.getElementById('new-chapter-class').value,
+          title,
+        });
+        titleInput.value = '';
+        addChapterModal.classList.add('hidden');
+        addChapterModal.classList.remove('flex');
+        saveState();
+        renderChapters();
+        lucide.createIcons();
+        showToast('Custom chapter added!', 'emerald');
+      });
 
       // Initial render
       renderAll();
