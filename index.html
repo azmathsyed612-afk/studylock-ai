@@ -10,6 +10,7 @@
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
   <script>
     tailwind.config = {
       theme: {
@@ -77,6 +78,10 @@
 
       <!-- Status Pills -->
       <div class="flex items-center gap-2 shrink-0">
+        <button id="header-course-btn" type="button" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-200 border border-cyan-500/30 transition" title="Change stream (PCB / PCM / PCMB)">
+          <span id="header-course-text">PCB</span>
+        </button>
+
         <div id="header-lock-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
           <span id="header-lock-text">Unlocked</span>
@@ -98,12 +103,13 @@
 
   <!-- Mobile Tab Switcher -->
   <div class="lg:hidden sticky top-16 z-20 glass-strong border-b border-slate-800/80 px-4 py-2">
-    <div class="grid grid-cols-5 gap-1 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
-      <button type="button" data-tab="focus" class="mobile-tab-btn py-1.5 text-[10px] font-semibold rounded-lg bg-indigo-600 text-white transition">Focus</button>
-      <button type="button" data-tab="neet" class="mobile-tab-btn py-1.5 text-[10px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">NEET</button>
-      <button type="button" data-tab="chapters" class="mobile-tab-btn py-1.5 text-[10px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">Chapters</button>
-      <button type="button" data-tab="coach" class="mobile-tab-btn py-1.5 text-[10px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">AI Coach</button>
-      <button type="button" data-tab="shield" class="mobile-tab-btn py-1.5 text-[10px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">
+    <div class="flex gap-1 overflow-x-auto scroll-slim bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+      <button type="button" data-tab="focus" class="mobile-tab-btn shrink-0 flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg bg-indigo-600 text-white transition">Focus</button>
+      <button type="button" data-tab="neet" class="mobile-tab-btn shrink-0 flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">Days</button>
+      <button type="button" data-tab="chapters" class="mobile-tab-btn shrink-0 flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">Chapters</button>
+      <button type="button" data-tab="marks" class="mobile-tab-btn shrink-0 flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">Marks</button>
+      <button type="button" data-tab="coach" class="mobile-tab-btn shrink-0 flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">AI Coach</button>
+      <button type="button" data-tab="shield" class="mobile-tab-btn shrink-0 flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition">
         Shield <span id="mobile-shield-count" class="ml-0.5 text-[9px] px-1 rounded bg-slate-800 text-amber-300">0</span>
       </button>
     </div>
@@ -119,9 +125,10 @@
         </div>
         <div class="min-w-0">
           <div class="flex items-center gap-2 flex-wrap">
-            <h2 class="text-sm font-bold text-white">NEET UG 2027 Countdown</h2>
+            <h2 id="cd-exam-title" class="text-sm font-bold text-white">NEET UG 2027 Countdown</h2>
             <span id="neet-date-badge" class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-200 border border-cyan-500/25">2 May 2027 (Tentative)</span>
           </div>
+          <div id="cd-exam-switcher" class="flex flex-wrap items-center gap-1 mt-1.5"></div>
           <p class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2 flex-wrap">
             <span>Marked: <strong id="strip-days-done" class="text-emerald-300">0</strong> done</span>
             <span class="text-slate-600">•</span>
@@ -171,7 +178,11 @@
       </button>
       <button type="button" data-view="chapters" class="desktop-view-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">
         <i data-lucide="book-open-check" class="w-3.5 h-3.5 text-emerald-300"></i>
-        <span>Chapters (Bio/Math/Phy/Chem)</span>
+        <span>Chapters</span>
+      </button>
+      <button type="button" data-view="marks" class="desktop-view-btn inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800/80 hover:bg-slate-700 text-slate-300 border border-slate-700/70 transition">
+        <i data-lucide="trending-up" class="w-3.5 h-3.5 text-amber-300"></i>
+        <span>Marks Analysis</span>
       </button>
     </div>
 
@@ -492,8 +503,117 @@
           </div>
         </div>
 
-        <!-- Chapter Rows -->
-        <div id="chapters-list" class="divide-y divide-slate-800/60 max-h-[580px] overflow-y-auto scroll-slim"></div>
+        <!-- Chapter Rows (Separated by Subject & Class sections) -->
+        <div id="chapters-list" class="flex flex-col gap-3 p-3.5 max-h-[620px] overflow-y-auto scroll-slim"></div>
+      </div>
+    </section>
+
+    <!-- Marks Analysis View -->
+    <section id="view-marks" class="hidden flex-col gap-4 animate-in">
+      <!-- Exam Track Switcher (Separate NEET / JEE Main / JEE Advanced) -->
+      <div class="glass rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div class="flex items-center gap-2 flex-wrap" id="marks-exam-tabs"></div>
+        <span id="marks-exam-hint" class="text-[11px] text-slate-400">Separate scores, graphs & history per exam.</span>
+      </div>
+
+      <!-- KPI Row -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">Latest Score</div>
+          <div id="marks-stat-latest" class="text-xl font-extrabold tabular-nums text-white mt-0.5">—</div>
+        </div>
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">Average Score</div>
+          <div id="marks-stat-avg" class="text-xl font-extrabold tabular-nums text-cyan-300 mt-0.5">—</div>
+        </div>
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">Best Score</div>
+          <div id="marks-stat-best" class="text-xl font-extrabold tabular-nums text-emerald-400 mt-0.5">—</div>
+        </div>
+        <div class="glass rounded-2xl p-3.5">
+          <div class="text-[11px] text-slate-400">Strongest Subject</div>
+          <div id="marks-stat-strong" class="text-lg font-extrabold text-amber-300 mt-0.5 truncate">—</div>
+        </div>
+      </div>
+
+      <!-- Add Mock Test + Chart Grid -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Add Test Form -->
+        <div class="lg:col-span-5 glass rounded-2xl p-4 sm:p-5">
+          <h3 class="text-sm sm:text-base font-bold text-white flex items-center gap-2 mb-1">
+            <i data-lucide="plus-circle" class="w-4 h-4 text-emerald-400"></i>
+            Log Mock Test Score
+          </h3>
+          <p class="text-xs text-slate-400 mb-3">Enter your subject-wise marks—totals and graphs update automatically.</p>
+
+          <form id="add-mark-form" class="flex flex-col gap-3">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <input id="mark-test-name" type="text" placeholder="Test name (e.g., Mock Test #1)" class="bg-slate-900 border border-slate-700/80 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 outline-none" />
+              <input id="mark-test-date" type="date" class="bg-slate-900 border border-slate-700/80 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs text-white outline-none" />
+            </div>
+
+            <div id="mark-subject-inputs" class="grid grid-cols-2 gap-2.5"></div>
+
+            <div class="flex items-center justify-between gap-2 bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2">
+              <div class="text-xs text-slate-400">Total Score</div>
+              <div class="flex items-center gap-1.5">
+                <span id="mark-auto-total" class="text-sm font-extrabold text-white tabular-nums">0</span>
+                <span class="text-xs text-slate-500">/</span>
+                <input id="mark-max-total" type="number" min="1" value="720" class="w-16 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-bold text-cyan-300 tabular-nums outline-none" />
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-2.5 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition">
+              Save Test Score
+            </button>
+          </form>
+        </div>
+
+        <!-- Chart & Subject Breakdown -->
+        <div class="lg:col-span-7 flex flex-col gap-4">
+          <div class="glass rounded-2xl p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <h3 class="text-sm font-bold text-white flex items-center gap-2">
+                <i data-lucide="trending-up" class="w-4 h-4 text-cyan-300"></i>
+                Score Progress Trend
+              </h3>
+              <span id="marks-count-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">0 tests</span>
+            </div>
+            <div class="relative h-56 w-full">
+              <canvas id="marks-chart"></canvas>
+              <div id="marks-chart-empty" class="absolute inset-0 flex items-center justify-center text-xs text-slate-500 text-center px-4">
+                Add your first mock test score on the left to see your progress graph!
+              </div>
+            </div>
+          </div>
+
+          <div class="glass rounded-2xl p-4 sm:p-5">
+            <h3 class="text-sm font-bold text-white mb-3 flex items-center gap-2">
+              <i data-lucide="bar-chart-3" class="w-4 h-4 text-amber-300"></i>
+              Subject-wise Average Accuracy
+            </h3>
+            <div id="marks-subject-breakdown" class="flex flex-col gap-2.5 text-xs"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Test History Table -->
+      <div class="glass rounded-2xl overflow-hidden">
+        <div class="p-4 border-b border-slate-800/80 flex items-center justify-between">
+          <h3 class="text-sm font-bold text-white">Mock Test History</h3>
+          <button id="export-marks-csv-btn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">
+            <i data-lucide="download" class="w-3.5 h-3.5"></i>
+            <span>Export CSV</span>
+          </button>
+        </div>
+        <div class="overflow-x-auto scroll-slim">
+          <table class="w-full text-left border-collapse min-w-[540px]">
+            <thead class="bg-slate-900/95 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+              <tr id="marks-table-head"></tr>
+            </thead>
+            <tbody id="marks-table-body" class="divide-y divide-slate-800/60 text-xs"></tbody>
+          </table>
+        </div>
       </div>
     </section>
   </main>
@@ -685,6 +805,51 @@
     </div>
   </div>
 
+  <!-- First-Time Course / Stream Selector Modal -->
+  <div id="course-modal" class="fixed inset-0 z-[60] hidden items-center justify-center bg-slate-950/90 backdrop-blur-md p-4">
+    <div class="glass-strong border border-cyan-500/30 rounded-3xl max-w-md w-full p-6 shadow-2xl animate-in">
+      <div class="text-center mb-5">
+        <div class="w-12 h-12 mx-auto rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 flex items-center justify-center mb-3 shadow-lg shadow-cyan-500/20">
+          <i data-lucide="graduation-cap" class="w-6 h-6 text-white"></i>
+        </div>
+        <h2 class="text-lg font-extrabold text-white">Choose Your Stream</h2>
+        <p class="text-xs text-slate-400 mt-1">We'll customize your chapters, daily subjects, and marks analysis automatically.</p>
+      </div>
+
+      <div class="flex flex-col gap-2.5">
+        <button type="button" data-select-course="PCB" class="course-pick-btn w-full rounded-2xl border border-emerald-500/30 bg-emerald-950/25 hover:bg-emerald-900/35 p-4 text-left transition flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-white flex items-center gap-2">
+              PCB <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300">NEET</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-0.5">Physics · Chemistry · Biology (720 marks)</div>
+          </div>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-emerald-400 shrink-0"></i>
+        </button>
+
+        <button type="button" data-select-course="PCM" class="course-pick-btn w-full rounded-2xl border border-amber-500/30 bg-amber-950/25 hover:bg-amber-900/35 p-4 text-left transition flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-white flex items-center gap-2">
+              PCM <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300">JEE / Engg</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-0.5">Separate JEE Main (300) &amp; JEE Advanced (360)</div>
+          </div>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-amber-400 shrink-0"></i>
+        </button>
+
+        <button type="button" data-select-course="PCMB" class="course-pick-btn w-full rounded-2xl border border-indigo-500/30 bg-indigo-950/25 hover:bg-indigo-900/35 p-4 text-left transition flex items-center justify-between gap-3">
+          <div>
+            <div class="text-sm font-bold text-white flex items-center gap-2">
+              PCMB <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-300">All 4</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-0.5">Separate NEET (720) · JEE Main (300) · JEE Adv (360)</div>
+          </div>
+          <i data-lucide="arrow-right" class="w-4 h-4 text-indigo-400 shrink-0"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const STORAGE_KEY = 'studylock_ai_state_v1';
@@ -861,7 +1026,15 @@
         chapterSubjectFilter: 'All',
         chapterClassFilter: 'All',
         chapterStatusFilter: 'All',
-        chapterSearch: ''
+        chapterSearch: '',
+        course: '',
+        marksTests: [],
+        activeExam: 'NEET',
+        examDates: {
+          'NEET': '2027-05-02',
+          'JEE Main': '2027-01-20',
+          'JEE Advanced': '2027-05-23'
+        }
       };
 
       let state = loadState();
@@ -893,6 +1066,13 @@
               neetDays: parsed.neetDays && typeof parsed.neetDays === 'object' ? parsed.neetDays : {},
               customChapters: Array.isArray(parsed.customChapters) ? parsed.customChapters : [],
               chapterProgress: parsed.chapterProgress && typeof parsed.chapterProgress === 'object' ? parsed.chapterProgress : {},
+              course: parsed.course || '',
+              marksTests: Array.isArray(parsed.marksTests) ? parsed.marksTests : [],
+              activeExam: parsed.activeExam || 'NEET',
+              examDates: Object.assign(
+                { 'NEET': '2027-05-02', 'JEE Main': '2027-01-20', 'JEE Advanced': '2027-05-23' },
+                parsed.examDates && typeof parsed.examDates === 'object' ? parsed.examDates : {}
+              ),
             };
           }
         } catch (e) { /* ignore storage errors */ }
@@ -915,6 +1095,10 @@
             neetDays: state.neetDays,
             customChapters: state.customChapters,
             chapterProgress: state.chapterProgress,
+            course: state.course,
+            marksTests: state.marksTests,
+            activeExam: state.activeExam,
+            examDates: state.examDates,
           }));
         } catch (e) { /* ignore storage errors */ }
       }
@@ -1407,6 +1591,7 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
         const viewFocus = document.getElementById('view-focus');
         const viewNeet = document.getElementById('view-neet');
         const viewChapters = document.getElementById('view-chapters');
+        const viewMarks = document.getElementById('view-marks');
         const statusBanner = document.getElementById('status-banner');
         const focusEl = document.getElementById('panel-focus');
         const coachEl = document.getElementById('panel-coach');
@@ -1415,8 +1600,8 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
         document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
           const active = btn.dataset.tab === state.activeMobileTab;
           btn.className = active
-            ? 'mobile-tab-btn py-1.5 text-[10px] font-semibold rounded-lg bg-indigo-600 text-white transition'
-            : 'mobile-tab-btn py-1.5 text-[10px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition';
+            ? 'mobile-tab-btn shrink-0 flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg bg-indigo-600 text-white transition'
+            : 'mobile-tab-btn shrink-0 flex-1 px-2.5 py-1.5 text-[11px] font-semibold rounded-lg text-slate-400 hover:text-slate-200 transition';
         });
 
         document.querySelectorAll('.desktop-view-btn').forEach(btn => {
@@ -1435,6 +1620,8 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
           viewNeet.classList.toggle('flex', v === 'neet');
           viewChapters.classList.toggle('hidden', v !== 'chapters');
           viewChapters.classList.toggle('flex', v === 'chapters');
+          viewMarks.classList.toggle('hidden', v !== 'marks');
+          viewMarks.classList.toggle('flex', v === 'marks');
           focusEl.classList.remove('hidden');
           coachEl.classList.remove('hidden');
           shieldEl.classList.remove('hidden');
@@ -1447,6 +1634,8 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
           viewNeet.classList.toggle('flex', t === 'neet');
           viewChapters.classList.toggle('hidden', t !== 'chapters');
           viewChapters.classList.toggle('flex', t === 'chapters');
+          viewMarks.classList.toggle('hidden', t !== 'marks');
+          viewMarks.classList.toggle('flex', t === 'marks');
           focusEl.classList.toggle('hidden', t !== 'focus');
           coachEl.classList.toggle('hidden', t !== 'coach');
           shieldEl.classList.toggle('hidden', t !== 'shield');
@@ -1485,9 +1674,11 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
       }
 
       function formatNeetDateLabel(iso) {
+        const ex = ensureValidActiveExam();
+        const meta = EXAM_META[ex] || EXAM_META['NEET'];
         const d = parseISODate(iso);
         const label = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-        return iso === '2027-05-02' ? `${label} (Tentative)` : label;
+        return iso === meta.defaultDate ? `${label} (${meta.note})` : label;
       }
 
       function getDateRangeArray(startISO, endISO) {
@@ -1507,7 +1698,7 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
 
       function getNeetStats() {
         const now = new Date();
-        const exam = parseISODate(state.neetExamDate);
+        const exam = parseISODate(getActiveExamDate());
         exam.setHours(14, 0, 0, 0);
         const diffMs = Math.max(0, exam.getTime() - now.getTime());
         const daysLeft = Math.floor(diffMs / 86400000);
@@ -1543,14 +1734,34 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
         return { daysLeft, hoursLeft, minsLeft, secsLeft, done, totalHours, streak };
       }
 
+      function renderExamSwitcherPills() {
+        const exams = getCourseExams();
+        const active = ensureValidActiveExam();
+        const box = document.getElementById('cd-exam-switcher');
+        if (box) {
+          if (exams.length <= 1) {
+            box.innerHTML = '';
+          } else {
+            box.innerHTML = exams.map(ex => {
+              const meta = EXAM_META[ex];
+              const isAct = ex === active;
+              return `<button type="button" data-switch-exam="${ex}" class="px-2 py-0.5 rounded-md text-[10px] font-semibold border transition ${isAct ? meta.badgeCls : 'bg-slate-900 border-slate-700/80 text-slate-400 hover:text-slate-200'}">${ex}</button>`;
+            }).join('');
+          }
+        }
+      }
+
       function updateNeetCountdownTick() {
+        const ex = ensureValidActiveExam();
+        const meta = EXAM_META[ex] || EXAM_META['NEET'];
         const stats = getNeetStats();
         const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+        setTxt('cd-exam-title', meta.title);
         setTxt('cd-days', String(stats.daysLeft));
         setTxt('cd-hours', String(stats.hoursLeft).padStart(2, '0'));
         setTxt('cd-mins', String(stats.minsLeft).padStart(2, '0'));
         setTxt('cd-secs', String(stats.secsLeft).padStart(2, '0'));
-        setTxt('neet-date-badge', formatNeetDateLabel(state.neetExamDate));
+        setTxt('neet-date-badge', formatNeetDateLabel(getActiveExamDate()));
         setTxt('strip-days-done', String(stats.done));
         setTxt('strip-streak', `${stats.streak}d`);
         setTxt('neet-stat-left', String(stats.daysLeft));
@@ -1677,14 +1888,114 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
         showToast('Exported NEET tracker to CSV.', 'emerald');
       }
 
-      // === Chapter-wise Syllabus Tracker Logic ===
+      // === Course / Stream & Subject Helpers ===
       const SUBJ_META = {
-        Biology:   { text: 'text-emerald-300', bar: 'from-emerald-500 to-teal-400', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30' },
-        Chemistry: { text: 'text-sky-300', bar: 'from-sky-500 to-cyan-400', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30' },
-        Physics:   { text: 'text-violet-300', bar: 'from-violet-500 to-fuchsia-400', badge: 'bg-violet-500/15 text-violet-300 border-violet-500/30' },
-        Maths:     { text: 'text-amber-300', bar: 'from-amber-500 to-orange-400', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30' },
+        Biology:   { short: 'Bio',  max: 360, color: '#34d399', text: 'text-emerald-300', bar: 'from-emerald-500 to-teal-400', badge: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30', headerBg: 'bg-emerald-950/30 border-emerald-500/25' },
+        Chemistry: { short: 'Chem', max: 180, color: '#38bdf8', text: 'text-sky-300', bar: 'from-sky-500 to-cyan-400', badge: 'bg-sky-500/15 text-sky-300 border-sky-500/30', headerBg: 'bg-sky-950/30 border-sky-500/25' },
+        Physics:   { short: 'Phys', max: 180, color: '#a78bfa', text: 'text-violet-300', bar: 'from-violet-500 to-fuchsia-400', badge: 'bg-violet-500/15 text-violet-300 border-violet-500/30', headerBg: 'bg-violet-950/30 border-violet-500/25' },
+        Maths:     { short: 'Math', max: 100, color: '#fbbf24', text: 'text-amber-300', bar: 'from-amber-500 to-orange-400', badge: 'bg-amber-500/15 text-amber-300 border-amber-500/30', headerBg: 'bg-amber-950/30 border-amber-500/25' },
       };
 
+      function getCourseSubjects() {
+        if (state.course === 'PCM') return ['Physics', 'Chemistry', 'Maths'];
+        if (state.course === 'PCMB') return ['Biology', 'Chemistry', 'Physics', 'Maths'];
+        return ['Biology', 'Chemistry', 'Physics']; // PCB default
+      }
+
+      const EXAM_META = {
+        'NEET': {
+          title: 'NEET UG 2027 Countdown',
+          defaultDate: '2027-05-02',
+          note: 'Tentative',
+          defaultMax: 720,
+          subjects: ['Biology', 'Chemistry', 'Physics'],
+          subjectMax: { Biology: 360, Chemistry: 180, Physics: 180 },
+          badgeCls: 'bg-emerald-500/20 border-emerald-400/40 text-emerald-200',
+        },
+        'JEE Main': {
+          title: 'JEE Main 2027 (Session 1)',
+          defaultDate: '2027-01-20',
+          note: 'Official NTA',
+          defaultMax: 300,
+          subjects: ['Physics', 'Chemistry', 'Maths'],
+          subjectMax: { Physics: 100, Chemistry: 100, Maths: 100 },
+          badgeCls: 'bg-amber-500/20 border-amber-400/40 text-amber-200',
+        },
+        'JEE Advanced': {
+          title: 'JEE Advanced 2027',
+          defaultDate: '2027-05-23',
+          note: 'Official IIT Delhi',
+          defaultMax: 360,
+          subjects: ['Physics', 'Chemistry', 'Maths'],
+          subjectMax: { Physics: 120, Chemistry: 120, Maths: 120 },
+          badgeCls: 'bg-cyan-500/20 border-cyan-400/40 text-cyan-200',
+        },
+      };
+
+      function getCourseExams() {
+        if (state.course === 'PCM') return ['JEE Main', 'JEE Advanced'];
+        if (state.course === 'PCMB') return ['NEET', 'JEE Main', 'JEE Advanced'];
+        return ['NEET'];
+      }
+
+      function ensureValidActiveExam() {
+        const exams = getCourseExams();
+        if (!exams.includes(state.activeExam)) {
+          state.activeExam = exams[0];
+        }
+        return state.activeExam;
+      }
+
+      function getActiveExamDate() {
+        const ex = ensureValidActiveExam();
+        if (state.examDates && state.examDates[ex]) return state.examDates[ex];
+        return (EXAM_META[ex] && EXAM_META[ex].defaultDate) || state.neetExamDate || '2027-05-02';
+      }
+
+      function getDefaultMaxTotal() {
+        const ex = ensureValidActiveExam();
+        return (EXAM_META[ex] && EXAM_META[ex].defaultMax) || 720;
+      }
+
+      function getMarksSubjectsForActiveExam() {
+        const ex = ensureValidActiveExam();
+        return (EXAM_META[ex] && EXAM_META[ex].subjects) || getCourseSubjects();
+      }
+
+      function openCourseModal() {
+        const m = document.getElementById('course-modal');
+        if (!m) return;
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+
+      function closeCourseModal() {
+        const m = document.getElementById('course-modal');
+        if (!m) return;
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+
+      function applyCourseSelection(course) {
+        state.course = course;
+        ensureValidActiveExam();
+        const allowed = getCourseSubjects();
+        if (state.chapterSubjectFilter !== 'All' && !allowed.includes(state.chapterSubjectFilter)) {
+          state.chapterSubjectFilter = 'All';
+        }
+        const maxEl = document.getElementById('mark-max-total');
+        if (maxEl) {
+          maxEl.value = String(getDefaultMaxTotal());
+          maxEl.dataset.exam = state.activeExam;
+        }
+        saveState();
+        closeCourseModal();
+        renderAll();
+        const examsLabel = getCourseExams().join(' · ');
+        showToast(`Stream set to ${course} (${examsLabel})!`, 'emerald');
+      }
+
+      // === Chapter-wise Syllabus Tracker Logic (Separated Sections) ===
       function getAllChapters() {
         return DEFAULT_CHAPTERS.concat(Array.isArray(state.customChapters) ? state.customChapters : []);
       }
@@ -1697,15 +2008,17 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
       }
 
       function renderChapters() {
-        const all = getAllChapters();
+        const courseSubjects = getCourseSubjects();
+        const all = getAllChapters().filter(c => courseSubjects.includes(c.subject));
         const statsGrid = document.getElementById('chapter-stats-grid');
         const overallBadge = document.getElementById('chapters-overall-badge');
         const listEl = document.getElementById('chapters-list');
         if (!statsGrid || !listEl) return;
 
+        statsGrid.className = courseSubjects.length === 4 ? 'grid grid-cols-2 sm:grid-cols-4 gap-3' : 'grid grid-cols-1 sm:grid-cols-3 gap-3';
+
         let totalDone = 0;
-        const subjects = ['Biology', 'Chemistry', 'Physics', 'Maths'];
-        const cardsHtml = subjects.map(subj => {
+        statsGrid.innerHTML = courseSubjects.map(subj => {
           const items = all.filter(c => c.subject === subj);
           const done = items.filter(c => state.chapterProgress[c.id] && state.chapterProgress[c.id].done).length;
           totalDone += done;
@@ -1724,15 +2037,17 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
             </button>
           `;
         }).join('');
-        statsGrid.innerHTML = cardsHtml;
         if (overallBadge) overallBadge.textContent = `${totalDone} / ${all.length} done`;
 
-        // Style subject tabs
+        // Show only course-relevant subject tabs
         document.querySelectorAll('.ch-subj-btn').forEach(btn => {
-          const active = btn.dataset.chSubj === state.chapterSubjectFilter;
-          btn.className = active
+          const subj = btn.dataset.chSubj;
+          const visible = subj === 'All' || courseSubjects.includes(subj);
+          btn.classList.toggle('hidden', !visible);
+          const active = subj === state.chapterSubjectFilter;
+          btn.className = (visible ? '' : 'hidden ') + (active
             ? 'ch-subj-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-emerald-500/20 border-emerald-400/40 text-emerald-200'
-            : 'ch-subj-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-slate-800/80 border-slate-700/70 text-slate-400 hover:text-slate-200';
+            : 'ch-subj-btn px-3 py-1.5 rounded-lg text-xs font-semibold border transition bg-slate-800/80 border-slate-700/70 text-slate-400 hover:text-slate-200');
         });
 
         const q = (state.chapterSearch || '').toLowerCase().trim();
@@ -1751,35 +2066,269 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
           return;
         }
 
-        listEl.innerHTML = filtered.map(c => {
-          const p = state.chapterProgress[c.id] || { done: false, r1: false, r2: false, pyq: false };
-          const m = SUBJ_META[c.subject] || SUBJ_META.Biology;
-          return `
-            <div class="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition ${p.done ? 'bg-emerald-950/15' : 'hover:bg-slate-800/35'}">
-              <div class="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
-                <button type="button" data-ch-toggle="${c.id}" class="w-5 h-5 mt-0.5 sm:mt-0 rounded-md border flex items-center justify-center shrink-0 transition ${p.done ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'bg-slate-900 border-slate-600 hover:border-emerald-400 text-transparent'}" title="Mark completed">
-                  <i data-lucide="check" class="w-3.5 h-3.5"></i>
-                </button>
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded border ${m.badge}">${c.subject}</span>
-                    <span class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">Class ${c.cls}</span>
-                  </div>
-                  <p class="text-xs sm:text-sm font-medium mt-0.5 break-words ${p.done ? 'text-emerald-200/80 line-through decoration-emerald-500/60' : 'text-white'}">${escapeHtml(c.title)}</p>
+        // Group cleanly into separate Subject → Class 11 / Class 12 cards
+        const groups = [];
+        courseSubjects.forEach(subj => {
+          ['11', '12'].forEach(cls => {
+            const items = filtered.filter(c => c.subject === subj && c.cls === cls);
+            if (items.length > 0) groups.push({ subj, cls, items });
+          });
+        });
+
+        listEl.innerHTML = groups.map(g => {
+          const m = SUBJ_META[g.subj] || SUBJ_META.Biology;
+          const doneCount = g.items.filter(c => state.chapterProgress[c.id] && state.chapterProgress[c.id].done).length;
+          const rowsHtml = g.items.map(c => {
+            const p = state.chapterProgress[c.id] || { done: false, r1: false, r2: false, pyq: false };
+            return `
+              <div class="px-3.5 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 transition border-t border-slate-800/60 ${p.done ? 'bg-emerald-950/15' : 'hover:bg-slate-800/35'}">
+                <div class="flex items-start sm:items-center gap-2.5 min-w-0 flex-1">
+                  <button type="button" data-ch-toggle="${c.id}" class="w-5 h-5 mt-0.5 sm:mt-0 rounded-md border flex items-center justify-center shrink-0 transition ${p.done ? 'bg-emerald-500 border-emerald-400 text-slate-950' : 'bg-slate-900 border-slate-600 hover:border-emerald-400 text-transparent'}" title="Mark completed">
+                    <i data-lucide="check" class="w-3.5 h-3.5"></i>
+                  </button>
+                  <p class="text-xs sm:text-sm font-medium break-words ${p.done ? 'text-emerald-200/80 line-through decoration-emerald-500/60' : 'text-white'}">${escapeHtml(c.title)}</p>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0 pl-7 sm:pl-0">
+                  <button type="button" data-ch-flag="r1" data-id="${c.id}" class="px-2 py-1 rounded-md text-[10px] font-semibold border transition ${p.r1 ? 'bg-indigo-500/25 border-indigo-400/40 text-indigo-200' : 'bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300'}" title="Revision 1">R1</button>
+                  <button type="button" data-ch-flag="r2" data-id="${c.id}" class="px-2 py-1 rounded-md text-[10px] font-semibold border transition ${p.r2 ? 'bg-cyan-500/25 border-cyan-400/40 text-cyan-200' : 'bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300'}" title="Revision 2">R2</button>
+                  <button type="button" data-ch-flag="pyq" data-id="${c.id}" class="px-2 py-1 rounded-md text-[10px] font-semibold border transition ${p.pyq ? 'bg-amber-500/25 border-amber-400/40 text-amber-200' : 'bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300'}" title="PYQs Done">PYQ</button>
+                  <button type="button" data-ch-target="${c.id}" class="px-2 py-1 rounded-md text-[10px] font-semibold bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white border border-slate-700 transition" title="Add to Committed Study Targets">+ Target</button>
                 </div>
               </div>
-              <div class="flex items-center gap-1.5 shrink-0 pl-7 sm:pl-0">
-                <button type="button" data-ch-flag="r1" data-id="${c.id}" class="px-2 py-1 rounded-md text-[10px] font-semibold border transition ${p.r1 ? 'bg-indigo-500/25 border-indigo-400/40 text-indigo-200' : 'bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300'}" title="Revision 1">R1</button>
-                <button type="button" data-ch-flag="r2" data-id="${c.id}" class="px-2 py-1 rounded-md text-[10px] font-semibold border transition ${p.r2 ? 'bg-cyan-500/25 border-cyan-400/40 text-cyan-200' : 'bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300'}" title="Revision 2">R2</button>
-                <button type="button" data-ch-flag="pyq" data-id="${c.id}" class="px-2 py-1 rounded-md text-[10px] font-semibold border transition ${p.pyq ? 'bg-amber-500/25 border-amber-400/40 text-amber-200' : 'bg-slate-900 border-slate-700 text-slate-500 hover:text-slate-300'}" title="PYQs Done">PYQ</button>
-                <button type="button" data-ch-target="${c.id}" class="px-2 py-1 rounded-md text-[10px] font-semibold bg-slate-800 hover:bg-indigo-600 text-slate-300 hover:text-white border border-slate-700 transition" title="Add to Committed Study Targets">+ Target</button>
+            `;
+          }).join('');
+
+          return `
+            <div class="rounded-2xl border border-slate-800/90 bg-slate-900/50 overflow-hidden">
+              <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 ${m.headerBg} border-b">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs sm:text-sm font-bold ${m.text}">${g.subj}</span>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-900/80 text-slate-200 border border-slate-700/70">Class ${g.cls}</span>
+                </div>
+                <span class="text-[11px] font-bold text-slate-200 tabular-nums">${doneCount} / ${g.items.length} done</span>
               </div>
+              <div>${rowsHtml}</div>
             </div>
           `;
         }).join('');
       }
 
+      // === Marks Analysis Logic ===
+      let marksChartInstance = null;
+
+      function renderMarksSubjectInputs() {
+        const container = document.getElementById('mark-subject-inputs');
+        if (!container) return;
+        const ex = ensureValidActiveExam();
+        const meta = EXAM_META[ex] || EXAM_META['NEET'];
+        const subjects = getMarksSubjectsForActiveExam();
+        container.className = subjects.length === 3 ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-2 gap-2.5';
+        container.innerHTML = subjects.map(subj => {
+          const m = SUBJ_META[subj];
+          const sMax = (meta.subjectMax && meta.subjectMax[subj]) || m.max;
+          return `
+            <label class="flex flex-col gap-1 text-[11px]">
+              <span class="font-semibold ${m.text}">${m.short} <span class="text-slate-500 font-normal">/${sMax}</span></span>
+              <input type="number" min="0" data-mark-subj="${subj}" placeholder="0" class="mark-subj-input bg-slate-900 border border-slate-700/80 focus:border-emerald-500 rounded-xl px-2.5 py-2 text-xs font-bold text-white tabular-nums outline-none" />
+            </label>
+          `;
+        }).join('');
+        updateAutoMarkTotal();
+      }
+
+      function updateAutoMarkTotal() {
+        let sum = 0;
+        document.querySelectorAll('.mark-subj-input').forEach(inp => {
+          const v = parseFloat(inp.value);
+          if (!isNaN(v) && v > 0) sum += v;
+        });
+        const el = document.getElementById('mark-auto-total');
+        if (el) el.textContent = String(sum);
+      }
+
+      function renderMarksAnalysis() {
+        const exams = getCourseExams();
+        const activeExam = ensureValidActiveExam();
+        const meta = EXAM_META[activeExam] || EXAM_META['NEET'];
+        const subjects = getMarksSubjectsForActiveExam();
+
+        // Render separate exam tabs inside Marks view
+        const examTabsBox = document.getElementById('marks-exam-tabs');
+        const examHint = document.getElementById('marks-exam-hint');
+        if (examTabsBox) {
+          examTabsBox.innerHTML = exams.map(ex => {
+            const em = EXAM_META[ex];
+            const isAct = ex === activeExam;
+            return `<button type="button" data-marks-exam="${ex}" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition ${isAct ? em.badgeCls : 'bg-slate-900 border-slate-700/80 text-slate-400 hover:text-slate-200'}">${ex} <span class="opacity-70 font-medium">(${em.defaultMax})</span></button>`;
+          }).join('');
+        }
+        if (examHint) {
+          examHint.textContent = `${activeExam} mock logs (${meta.defaultMax} marks default)`;
+        }
+
+        const allTests = Array.isArray(state.marksTests) ? state.marksTests : [];
+        const tests = allTests.filter(t => (t.exam || 'NEET') === activeExam);
+        const latestEl = document.getElementById('marks-stat-latest');
+        const avgEl = document.getElementById('marks-stat-avg');
+        const bestEl = document.getElementById('marks-stat-best');
+        const strongEl = document.getElementById('marks-stat-strong');
+        const countBadge = document.getElementById('marks-count-badge');
+        const breakdownEl = document.getElementById('marks-subject-breakdown');
+        const headEl = document.getElementById('marks-table-head');
+        const bodyEl = document.getElementById('marks-table-body');
+        const emptyEl = document.getElementById('marks-chart-empty');
+
+        if (!headEl || !bodyEl) return;
+
+        renderMarksSubjectInputs();
+        const maxInput = document.getElementById('mark-max-total');
+        if (maxInput && maxInput.dataset.exam !== activeExam) {
+          maxInput.value = String(meta.defaultMax);
+          maxInput.dataset.exam = activeExam;
+        }
+        const dateInput = document.getElementById('mark-test-date');
+        if (dateInput && !dateInput.value) dateInput.value = getTodayISO();
+
+        if (countBadge) countBadge.textContent = `${tests.length} test${tests.length === 1 ? '' : 's'}`;
+
+        if (tests.length === 0) {
+          latestEl.textContent = '—';
+          avgEl.textContent = '—';
+          bestEl.textContent = '—';
+          strongEl.textContent = '—';
+          if (emptyEl) emptyEl.classList.remove('hidden');
+          if (marksChartInstance) { marksChartInstance.destroy(); marksChartInstance = null; }
+          breakdownEl.innerHTML = `<div class="text-slate-500 text-xs">No mock tests logged yet.</div>`;
+        } else {
+          if (emptyEl) emptyEl.classList.add('hidden');
+          const latest = tests[tests.length - 1];
+          const avg = tests.reduce((a, t) => a + (Number(t.total) || 0), 0) / tests.length;
+          const best = Math.max(...tests.map(t => Number(t.total) || 0));
+          latestEl.textContent = `${latest.total}/${latest.maxTotal}`;
+          avgEl.textContent = `${Math.round(avg)}`;
+          bestEl.textContent = `${best}`;
+
+          // Subject averages
+          let bestSubj = '';
+          let bestAvg = -1;
+          breakdownEl.innerHTML = subjects.map(subj => {
+            const vals = tests.map(t => Number((t.scores && t.scores[subj]) || 0));
+            const sAvg = vals.reduce((a, b) => a + b, 0) / vals.length;
+            const m = SUBJ_META[subj];
+            const denom = (meta.subjectMax && meta.subjectMax[subj]) || m.max || 100;
+            const pct = Math.min(100, Math.round((sAvg / denom) * 100));
+            if (pct > bestAvg) { bestAvg = pct; bestSubj = subj; }
+            return `
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="font-semibold ${m.text}">${subj}</span>
+                  <span class="text-slate-300 tabular-nums font-medium">Avg: ${sAvg.toFixed(1)} (${pct}%)</span>
+                </div>
+                <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full bg-gradient-to-r ${m.bar} rounded-full transition-all duration-300" style="width:${pct}%"></div>
+                </div>
+              </div>
+            `;
+          }).join('');
+          strongEl.textContent = bestSubj || '—';
+
+          // Chart.js Line Chart
+          const canvas = document.getElementById('marks-chart');
+          if (canvas && typeof Chart === 'function') {
+            if (marksChartInstance) marksChartInstance.destroy();
+            marksChartInstance = new Chart(canvas.getContext('2d'), {
+              type: 'line',
+              data: {
+                labels: tests.map(t => t.name),
+                datasets: [{
+                  label: 'Total Score',
+                  data: tests.map(t => t.total),
+                  borderColor: '#22d3ee',
+                  backgroundColor: 'rgba(34, 211, 238, 0.14)',
+                  borderWidth: 2.5,
+                  fill: true,
+                  tension: 0.32,
+                  pointRadius: 4,
+                  pointBackgroundColor: '#22d3ee',
+                }]
+              },
+              options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: { display: false },
+                },
+                scales: {
+                  x: { ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+                  y: { beginAtZero: true, ticks: { color: '#94a3b8', font: { size: 10 } }, grid: { color: 'rgba(148,163,184,0.08)' } },
+                }
+              }
+            });
+          }
+        }
+
+        // Render Table Header & Rows
+        headEl.innerHTML = `<th class="py-2.5 px-3">Test</th><th class="py-2.5 px-3">Date</th>`
+          + subjects.map(subj => `<th class="py-2.5 px-3">${SUBJ_META[subj].short}</th>`).join('')
+          + `<th class="py-2.5 px-3">Total</th><th class="py-2.5 px-3">%</th><th class="py-2.5 px-3 w-12"></th>`;
+
+        if (tests.length === 0) {
+          bodyEl.innerHTML = `<tr><td colspan="${subjects.length + 5}" class="py-6 text-center text-slate-500">No mock tests recorded yet.</td></tr>`;
+          return;
+        }
+
+        bodyEl.innerHTML = tests.slice().reverse().map(t => {
+          const pct = t.maxTotal > 0 ? Math.round((t.total / t.maxTotal) * 100) : 0;
+          return `
+            <tr class="hover:bg-slate-800/35 transition">
+              <td class="py-2.5 px-3 font-semibold text-white">${escapeHtml(t.name)}</td>
+              <td class="py-2.5 px-3 text-slate-400 whitespace-nowrap">${escapeHtml(t.date || '')}</td>
+              ${subjects.map(subj => `<td class="py-2.5 px-3 tabular-nums text-slate-200">${(t.scores && t.scores[subj] !== undefined) ? t.scores[subj] : '—'}</td>`).join('')}
+              <td class="py-2.5 px-3 font-bold tabular-nums text-cyan-300">${t.total}/${t.maxTotal}</td>
+              <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${pct >= 75 ? 'bg-emerald-500/20 text-emerald-300' : pct >= 50 ? 'bg-amber-500/20 text-amber-300' : 'bg-rose-500/20 text-rose-300'}">${pct}%</span></td>
+              <td class="py-2.5 px-3 text-right">
+                <button type="button" data-del-mark="${t.id}" class="p-1 rounded-lg text-slate-500 hover:text-rose-400 hover:bg-slate-800 transition" title="Delete test">
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      function exportMarksCSV() {
+        const activeExam = ensureValidActiveExam();
+        const subjects = getMarksSubjectsForActiveExam();
+        const tests = (state.marksTests || []).filter(t => (t.exam || 'NEET') === activeExam);
+        const rows = [['Exam', 'Test', 'Date', ...subjects, 'Total', 'Max']];
+        tests.forEach(t => {
+          rows.push([
+            activeExam,
+            `"${String(t.name || '').replace(/"/g, '""')}"`,
+            t.date || '',
+            ...subjects.map(subj => (t.scores && t.scores[subj] !== undefined) ? t.scores[subj] : ''),
+            t.total,
+            t.maxTotal,
+          ]);
+        });
+        const csv = rows.map(r => r.join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'mock-marks-analysis.csv';
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        showToast('Exported marks analysis to CSV.', 'emerald');
+      }
+
       function renderAll() {
+        const cTxt = document.getElementById('header-course-text');
+        if (cTxt) cTxt.textContent = state.course || 'PCB';
+        ensureValidActiveExam();
+        renderExamSwitcherPills();
         renderHeaderAndBanner();
         renderTargets();
         renderApps();
@@ -1787,6 +2336,7 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
         renderNotifications();
         renderNeetTracker();
         renderChapters();
+        renderMarksAnalysis();
         applyMobileTabVisibility();
         lucide.createIcons();
       }
@@ -2048,33 +2598,38 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
         neetDateModal.classList.remove('flex');
       };
       document.getElementById('edit-neet-date-btn').addEventListener('click', () => {
-        document.getElementById('neet-date-input').value = state.neetExamDate;
+        document.getElementById('neet-date-input').value = getActiveExamDate();
         document.getElementById('neet-start-input').value = getStartISO();
         neetDateModal.classList.remove('hidden');
         neetDateModal.classList.add('flex');
       });
       document.getElementById('neet-date-modal-close').addEventListener('click', closeNeetDateModal);
       document.getElementById('neet-date-reset-btn').addEventListener('click', () => {
-        state.neetExamDate = '2027-05-02';
+        const ex = ensureValidActiveExam();
+        const meta = EXAM_META[ex] || EXAM_META['NEET'];
+        state.examDates[ex] = meta.defaultDate;
+        if (ex === 'NEET') state.neetExamDate = meta.defaultDate;
         state.neetStartDate = '';
         state.neetMonthFilter = 'all';
         saveState();
         closeNeetDateModal();
         renderNeetTracker();
-        showToast('Reset to 2 May 2027 (Tentative).', 'indigo');
+        showToast(`Reset ${ex} date to default.`, 'indigo');
       });
       document.getElementById('neet-date-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const examVal = document.getElementById('neet-date-input').value;
         const startVal = document.getElementById('neet-start-input').value;
         if (!examVal) return;
-        state.neetExamDate = examVal;
+        const ex = ensureValidActiveExam();
+        state.examDates[ex] = examVal;
+        if (ex === 'NEET') state.neetExamDate = examVal;
         state.neetStartDate = startVal || '';
         state.neetMonthFilter = 'all';
         saveState();
         closeNeetDateModal();
         renderNeetTracker();
-        showToast('NEET exam date updated!', 'emerald');
+        showToast(`${ex} exam date updated!`, 'emerald');
       });
 
       document.getElementById('neet-month-filters').addEventListener('click', (e) => {
@@ -2256,8 +2811,97 @@ Open **NEET Day Tracker** to mark today's subjects and progress!`;
         showToast('Custom chapter added!', 'emerald');
       });
 
-      // Initial render
+      // Exam Track Switchers (Countdown Strip + Marks Analysis)
+      document.getElementById('cd-exam-switcher').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-switch-exam]');
+        if (!btn) return;
+        state.activeExam = btn.dataset.switchExam;
+        saveState();
+        renderExamSwitcherPills();
+        updateNeetCountdownTick();
+        renderMarksAnalysis();
+        lucide.createIcons();
+      });
+
+      document.getElementById('marks-exam-tabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-marks-exam]');
+        if (!btn) return;
+        state.activeExam = btn.dataset.marksExam;
+        saveState();
+        renderExamSwitcherPills();
+        updateNeetCountdownTick();
+        renderMarksAnalysis();
+        lucide.createIcons();
+      });
+
+      // Course Selector Events
+      document.getElementById('header-course-btn').addEventListener('click', openCourseModal);
+      document.querySelectorAll('.course-pick-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyCourseSelection(btn.dataset.selectCourse));
+      });
+
+      // Marks Analysis Events
+      document.getElementById('mark-subject-inputs').addEventListener('input', updateAutoMarkTotal);
+      document.getElementById('add-mark-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const nameInput = document.getElementById('mark-test-name');
+        const dateInput = document.getElementById('mark-test-date');
+        const maxInput = document.getElementById('mark-max-total');
+        const scores = {};
+        let total = 0;
+        document.querySelectorAll('.mark-subj-input').forEach(inp => {
+          const val = parseFloat(inp.value);
+          const safe = isNaN(val) || val < 0 ? 0 : val;
+          scores[inp.dataset.markSubj] = safe;
+          total += safe;
+        });
+        const maxTotal = Math.max(1, parseFloat(maxInput.value) || getDefaultMaxTotal());
+        const name = nameInput.value.trim() || `Mock Test #${state.marksTests.length + 1}`;
+        const activeExam = ensureValidActiveExam();
+        state.marksTests.push({
+          id: 'mk_' + Date.now(),
+          exam: activeExam,
+          name,
+          date: dateInput.value || getTodayISO(),
+          scores,
+          total,
+          maxTotal,
+        });
+        nameInput.value = '';
+        saveState();
+        renderMarksAnalysis();
+        lucide.createIcons();
+        showToast(`Saved ${name}: ${total}/${maxTotal}!`, 'emerald');
+      });
+
+      document.getElementById('marks-table-body').addEventListener('click', (e) => {
+        const delBtn = e.target.closest('button[data-del-mark]');
+        if (!delBtn) return;
+        state.marksTests = state.marksTests.filter(t => t.id !== delBtn.dataset.delMark);
+        saveState();
+        renderMarksAnalysis();
+        lucide.createIcons();
+      });
+
+      document.getElementById('export-marks-csv-btn').addEventListener('click', exportMarksCSV);
+
+      // Re-render chart smoothly when switching to Marks tab
+      document.querySelectorAll('.desktop-view-btn').forEach(btn => {
+        if (btn.dataset.view === 'marks') {
+          btn.addEventListener('click', () => setTimeout(renderMarksAnalysis, 60));
+        }
+      });
+      document.querySelectorAll('.mobile-tab-btn').forEach(btn => {
+        if (btn.dataset.tab === 'marks') {
+          btn.addEventListener('click', () => setTimeout(renderMarksAnalysis, 60));
+        }
+      });
+
+      // Initial render + First-time course prompt
       renderAll();
+      if (!state.course) {
+        openCourseModal();
+      }
     })();
   </script>
 </body>
